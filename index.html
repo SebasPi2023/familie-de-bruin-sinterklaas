@@ -1,0 +1,1372 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Pakjesavond">
+  <meta name="theme-color" content="#101b31">
+  <meta name="description" content="Het Sinterklaasspel van Familie de Bruin voor de iPad. Drie cadeaus per persoon, grote dobbelopdrachten en een spannende timer. Samen spelen, zonder administratie.">
+  <title>Pakjesavond · Familie de Bruin</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23a52b3a'/%3E%3Cpath d='M13 28h38v10H13zm4 10h30v17H17zM32 28v27M32 28C11 28 16 7 27 17l5 11c20 0 16-21 5-11Z' fill='none' stroke='%23f6d69d' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <style>
+/* Familie de Bruin — een eigen pakjesavond. No external fonts or assets. */
+:root {
+  color-scheme: dark;
+  --night: #101b31;
+  --night-deep: #0b1324;
+  --surface: #17243b;
+  --surface-raised: #1d2c46;
+  --surface-hover: #263650;
+  --cream: #fff8e9;
+  --muted: #b7c1d2;
+  --gold: #e6b461;
+  --gold-bright: #f6d69d;
+  --red: #a52b3a;
+  --red-bright: #c6404d;
+  --green: #8ed3b6;
+  --border: rgba(235, 231, 220, .12);
+  --shadow: 0 20px 70px rgba(2, 8, 20, .2);
+  --radius: 24px;
+  --font: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --serif: Georgia, "Times New Roman", serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { min-height: 100%; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 88% 5%, rgba(114, 39, 61, .22), transparent 42%),
+    radial-gradient(ellipse at 8% 82%, rgba(52, 69, 108, .24), transparent 44%), var(--night);
+  color: var(--cream);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.55;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background-image: radial-gradient(circle, rgba(230, 180, 97, .35) 1px, transparent 1.5px),
+    radial-gradient(circle, rgba(255, 248, 233, .15) 1px, transparent 1.5px);
+  background-size: 161px 173px, 239px 211px;
+  background-position: 31px 17px, 111px 105px;
+  opacity: .48;
+}
+[hidden] { display: none !important; }
+button, input, select, textarea { font: inherit; }
+button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; }
+button:disabled, input:disabled, select:disabled { cursor: not-allowed; opacity: .48; }
+button, input, select, textarea { color: inherit; }
+button, a, input, select, textarea, [tabindex] { outline: none; }
+:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 4px; }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offset: 2px; }
+a { color: var(--gold-bright); text-underline-offset: 4px; }
+a:hover { color: white; }
+svg { flex-shrink: 0; vertical-align: middle; }
+img, svg { max-width: 100%; }
+h1, h2, h3, h4, p { margin-top: 0; }
+h1, h2, h3, h4 { line-height: 1.16; }
+h1, h2 { font-family: var(--serif); font-weight: 400; letter-spacing: -.025em; }
+h3, h4 { font-family: var(--font); font-weight: 650; }
+h1 { margin-bottom: 20px; font-size: clamp(2.8rem, 5.3vw, 5rem); }
+h2 { margin-bottom: 18px; font-size: clamp(1.7rem, 3vw, 2.45rem); }
+h3 { margin-bottom: 12px; font-size: 1.12rem; }
+p { margin-bottom: 16px; }
+small { font-size: .875rem; }
+::selection { color: white; background: var(--red); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.skip-link { position: fixed; top: -90px; left: 20px; z-index: 999; padding: 12px 20px; background: var(--cream); color: var(--night); border-radius: 12px; }
+.skip-link:focus { top: 16px; }
+
+/* A quiet frame around the table. */
+.container { width: min(1400px, calc(100% - 80px)); margin-inline: auto; }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 100px; padding-block: 20px; border-bottom: 1px solid var(--border); }
+.brand { display: inline-flex; align-items: center; gap: 14px; color: var(--cream); text-decoration: none; }
+.brand-mark { width: 48px; height: 48px; display: inline-grid; place-items: center; flex-shrink: 0; border-radius: 15px; color: var(--gold-bright); background: var(--red); box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); }
+.brand-mark svg { width: 28px; height: 28px; }
+.brand-title { display: block; font-family: var(--serif); font-size: 1.35rem; line-height: 1.2; }
+.brand-subtitle { display: block; margin-top: 3px; color: var(--muted); font-size: .75rem; letter-spacing: .13em; text-transform: uppercase; }
+.nav-actions { display: flex; align-items: center; gap: 10px; }
+.screen { padding-block: 44px 56px; }
+.hero { position: relative; margin-bottom: 36px; }
+.hero h1 { max-width: 900px; }
+.hero h1 em { font-style: normal; color: var(--gold); }
+.hero-subtitle { max-width: 620px; color: var(--muted); font-size: 1.08rem; line-height: 1.7; margin-bottom: 0; }
+.eyebrow, .panel-kicker { display: flex; align-items: center; gap: 9px; color: var(--gold); font-size: .75rem; font-weight: 650; letter-spacing: .15em; text-transform: uppercase; }
+.eyebrow { margin-bottom: 18px; }
+.panel-kicker { margin-bottom: 10px; }
+.eyebrow svg, .panel-kicker svg { width: 17px; height: 17px; }
+.muted, .help-text, .footer-note { color: var(--muted); }
+.help-text { margin-top: 8px; margin-bottom: 0; font-size: .875rem; line-height: 1.5; }
+.footer-note { margin-top: 24px; text-align: center; font-size: .8125rem; }
+.footer-note a { color: inherit; }
+.text-gold { color: var(--gold); }
+.text-center { text-align: center; }
+.divider { height: 1px; margin: 24px 0; border: 0; background: var(--border); }
+
+/* Setup sits alongside a small view of the evening to come. */
+.setup-layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 26px; align-items: start; }
+.panel { padding: 30px; border: 1px solid var(--border); border-radius: var(--radius); background: linear-gradient(145deg, rgba(30, 45, 70, .92), rgba(22, 34, 55, .96)); box-shadow: var(--shadow); }
+.setup-panel { position: relative; overflow: hidden; }
+.setup-panel::before { content: ""; position: absolute; top: 0; left: 30px; right: 30px; height: 2px; background: linear-gradient(90deg, transparent, var(--gold), transparent); opacity: .65; }
+.section-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.section-heading h2, .section-heading h3, .section-heading p { margin-bottom: 0; }
+.section-heading h2 { font-size: 1.7rem; }
+.section-heading > span { color: var(--muted); font-size: .875rem; }
+.setup-steps { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 24px; padding: 0; margin: 0 0 26px; list-style: none; color: var(--muted); font-size: .875rem; }
+.setup-steps .active { color: var(--cream); }
+.setup-steps span { display: inline-grid; place-items: center; width: 25px; height: 25px; margin-right: 7px; border: 1px solid var(--border); border-radius: 50%; font-size: .75rem; }
+.setup-steps .active span { background: var(--gold); color: var(--night); border-color: var(--gold); }
+.field { margin-bottom: 22px; min-width: 0; }
+.form-label, .field > label { display: block; font-size: .875rem; font-weight: 600; margin-bottom: 8px; }
+.field-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.input-with-button { display: flex; gap: 10px; }
+.input-with-button input { flex: 1; min-width: 0; }
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea {
+  width: 100%; min-height: 50px; border: 1px solid rgba(222, 229, 241, .16); border-radius: 12px; padding: 12px 14px;
+  background: rgba(7, 16, 33, .38); color: var(--cream); transition: border-color .16s, background .16s;
+}
+input::placeholder, textarea::placeholder { color: #8493ac; opacity: 1; }
+input:hover, select:hover, textarea:hover { border-color: rgba(230,180,97,.42); }
+input:focus, select:focus, textarea:focus { background-color: rgba(7,16,33,.6); border-color: var(--gold); }
+input[aria-invalid="true"] { border-color: #f28a8a; }
+select {
+  appearance: none; padding-right: 42px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23e6b461' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 17px center;
+}
+select option { background: var(--night); color: var(--cream); }
+textarea { resize: vertical; min-height: 100px; }
+input[type="number"] { font-variant-numeric: tabular-nums; }
+input[type="checkbox"], input[type="radio"] { width: 19px; height: 19px; margin: 2px 0 0; flex-shrink: 0; accent-color: var(--gold); }
+.checkbox-field { display: flex; align-items: flex-start; gap: 12px; padding: 16px 0; font-size: .9375rem; }
+.checkbox-field label { cursor: pointer; }
+.checkbox-field small { display: block; margin-top: 3px; color: var(--muted); line-height: 1.5; }
+.field-error { color: #ffb1b1; font-size: .875rem; margin-top: 8px; }
+.player-chips { display: flex; flex-wrap: wrap; gap: 9px; margin: 14px 0 0; }
+.player-chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 6px 6px 8px; border: 1px solid var(--border); border-radius: 100px; background: rgba(255,255,255,.04); font-size: .875rem; max-width: 100%; }
+.player-chip > span:not(.avatar) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.avatar { width: 38px; height: 38px; display: inline-grid; place-items: center; flex-shrink: 0; border-radius: 50%; background: #394b67; color: var(--cream); font-size: .875rem; font-weight: 650; }
+.player-chip .avatar { width: 27px; height: 27px; font-size: .75rem; }
+.player-chip .icon-button { width: 28px; height: 28px; min-width: 28px; padding: 4px; border: 0; border-radius: 50%; }
+.player-chip .icon-button:hover { background: rgba(255,255,255,.13); }
+.mode-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 12px 0 20px; }
+.mode-card { position: relative; display: block; padding: 18px; border: 1px solid var(--border); border-radius: 15px; background: rgba(8,16,31,.2); cursor: pointer; transition: background .2s, border-color .2s; }
+.mode-card input { position: absolute; top: 17px; right: 15px; }
+.mode-card strong { display: block; margin-bottom: 6px; padding-right: 22px; font-size: .9375rem; }
+.mode-card p, .mode-card small { margin: 0; display: block; color: var(--muted); font-size: .875rem; line-height: 1.5; }
+.mode-card.selected, .mode-card.is-selected, .mode-card:has(input:checked) { background: rgba(230,180,97,.07); border-color: var(--gold); }
+.mode-card:hover { border-color: var(--gold); }
+.setup-panel > .btn:last-child, .setup-panel form > .btn:last-child { width: 100%; }
+
+/* Buttons remain generous enough for a phone passed around a table. */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 48px; padding: 12px 20px; border: 1px solid transparent; border-radius: 12px; background: var(--surface-raised); color: var(--cream); font-size: .9375rem; font-weight: 650; line-height: 1.35; text-align: center; text-decoration: none; transition: background .18s, border-color .18s, box-shadow .18s, transform .18s; }
+.btn svg { width: 19px; height: 19px; }
+.btn:hover:not(:disabled) { transform: translateY(-1px); background: var(--surface-hover); }
+.btn:active:not(:disabled) { transform: translateY(0); }
+.btn.primary, .btn-primary, .btn--primary { background: var(--gold); color: #1c2030; border-color: var(--gold); box-shadow: 0 5px 18px rgba(230,180,97,.12); }
+.btn.primary:hover:not(:disabled), .btn-primary:hover:not(:disabled), .btn--primary:hover:not(:disabled) { background: var(--gold-bright); border-color: var(--gold-bright); box-shadow: 0 7px 25px rgba(230,180,97,.18); }
+.btn.secondary, .btn-secondary, .btn--secondary { border-color: rgba(230,180,97,.33); color: var(--gold-bright); background: rgba(230,180,97,.04); }
+.btn.secondary:hover:not(:disabled), .btn-secondary:hover:not(:disabled), .btn--secondary:hover:not(:disabled) { border-color: var(--gold); background: rgba(230,180,97,.1); }
+.btn.ghost, .btn-ghost, .btn--ghost { color: var(--muted); background: transparent; border-color: transparent; }
+.btn.ghost:hover:not(:disabled), .btn-ghost:hover:not(:disabled), .btn--ghost:hover:not(:disabled) { color: var(--cream); background: rgba(255,255,255,.06); }
+.btn.danger, .btn-danger, .btn--danger { color: #ffb7bb; background: rgba(165,43,58,.15); border-color: rgba(222,80,93,.25); }
+.btn.danger:hover:not(:disabled), .btn-danger:hover:not(:disabled), .btn--danger:hover:not(:disabled) { background: rgba(165,43,58,.3); }
+.btn.red, .btn-red { color: var(--cream); background: var(--red); border-color: var(--red); }
+.btn.red:hover:not(:disabled), .btn-red:hover:not(:disabled) { background: var(--red-bright); }
+.btn.small, .btn-sm { min-height: 38px; padding: 8px 12px; font-size: .8125rem; border-radius: 9px; }
+.btn.large, .btn-lg { min-height: 56px; font-size: 1rem; padding: 16px 26px; }
+.btn.full-width, .btn-block { width: 100%; }
+.icon-button { display: inline-flex; align-items: center; justify-content: center; width: 42px; min-width: 42px; height: 42px; padding: 10px; color: var(--muted); background: transparent; border: 1px solid var(--border); border-radius: 11px; transition: color .18s, background .18s; }
+.icon-button svg { width: 19px; height: 19px; }
+.icon-button:hover:not(:disabled) { color: var(--cream); background: rgba(255,255,255,.07); }
+.inline-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.inline-actions.center { justify-content: center; }
+
+/* Decorative presents are CSS shapes, never remote images. */
+.preview-panel { position: relative; min-height: 420px; overflow: hidden; padding: 32px; border: 1px solid rgba(230,180,97,.2); border-radius: var(--radius); background: radial-gradient(ellipse at 55% 40%, rgba(165,43,58,.55), transparent 72%), linear-gradient(140deg, #512b3f, #291e35); }
+.preview-panel::before { content: "✦"; position: absolute; top: 55px; right: 42px; font-size: 36px; color: var(--gold); opacity: .8; }
+.preview-panel::after { content: "✧"; position: absolute; top: 150px; left: 34px; font-size: 30px; color: var(--gold); opacity: .4; }
+.preview-panel h2 { position: relative; z-index: 1; font-size: clamp(1.9rem, 3vw, 2.8rem); max-width: 330px; }
+.preview-panel .eyebrow { color: var(--gold-bright); }
+.preview-stage { position: relative; display: flex; align-items: flex-end; justify-content: center; height: 210px; gap: 16px; margin: 10px 0 25px; }
+.preview-stage::after { content: ""; position: absolute; bottom: -7px; left: 9%; right: 9%; height: 20px; background: rgba(0,0,0,.2); border-radius: 50%; filter: blur(7px); }
+.preview-gift { position: relative; z-index: 1; width: 110px; height: 110px; border-radius: 7px; background: var(--red-bright); transform: rotate(-9deg); box-shadow: 0 15px 25px rgba(0,0,0,.17), inset 0 0 0 1px rgba(255,255,255,.15); }
+.preview-gift::before { content: ""; position: absolute; left: 42%; top: -3px; bottom: 0; width: 16%; background: var(--gold-bright); }
+.preview-gift::after { content: ""; position: absolute; left: -5px; right: -5px; top: 0; height: 22%; border-radius: 5px; background: #dc5360; box-shadow: 0 3px 4px rgba(0,0,0,.1); }
+.preview-gift:nth-child(2) { width: 135px; height: 160px; background: #e9c78e; transform: rotate(4deg); margin-left: -19px; }
+.preview-gift:nth-child(2)::before { background: #a52b3a; }
+.preview-gift:nth-child(2)::after { background: #f6dcae; }
+.preview-gift:nth-child(3) { width: 90px; height: 80px; background: #728b87; transform: rotate(12deg); margin-left: -20px; }
+.preview-gift:nth-child(3)::before { background: #f6dcae; }
+.preview-gift:nth-child(3)::after { background: #8aa7a0; }
+.preview-caption { position: relative; z-index: 1; max-width: 340px; margin: 0; color: #e2cbd2; font-size: .9375rem; }
+.stat-row { display: flex; gap: 24px; flex-wrap: wrap; padding-top: 24px; margin-top: 24px; border-top: 1px solid var(--border); }
+.stat { min-width: 75px; }
+.stat strong { display: block; color: var(--cream); font-size: 1.45rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.stat span { display: block; margin-top: 5px; color: var(--muted); font-size: .8125rem; }
+
+/* During play, the die and current action stay together. */
+.session-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 26px; }
+.round-tabs { display: flex; gap: 6px; padding: 5px; border: 1px solid var(--border); border-radius: 14px; background: rgba(0,0,0,.12); }
+.round-step { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px; border-radius: 10px; color: #9eabc1; font-size: .875rem; font-weight: 550; }
+.round-step.active { color: var(--gold-bright); background: rgba(230,180,97,.1); box-shadow: inset 0 0 0 1px rgba(230,180,97,.1); }
+.round-step.complete { color: var(--green); }
+.round-step .round-label { font-size: .75rem; opacity: .7; }
+.timer-pill { display: inline-flex; align-items: center; gap: 10px; min-height: 46px; padding: 10px 15px; background: rgba(7,16,31,.35); border: 1px solid var(--border); border-radius: 13px; font-variant-numeric: tabular-nums; }
+.timer-pill strong, .timer-value { font-size: 1.15rem; font-weight: 600; letter-spacing: .04em; }
+.timer-pill svg { color: var(--gold); width: 18px; height: 18px; }
+.timer-pill.is-paused { color: var(--gold); }
+.timer-pill.is-urgent { color: #ffb7bb; border-color: rgba(222,80,93,.4); }
+.timer-pill .icon-button { width: 28px; height: 28px; min-width: 28px; padding: 4px; border: 0; }
+.game-layout { display: grid; grid-template-columns: minmax(320px, .82fr) minmax(0, 1.18fr); gap: 26px; align-items: start; }
+.play-column { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.turn-card { display: flex; align-items: center; gap: 15px; padding: 20px 24px; border: 1px solid rgba(230,180,97,.22); border-radius: 18px; background: linear-gradient(115deg, rgba(230,180,97,.09), rgba(230,180,97,.015)); }
+.turn-card .avatar { width: 48px; height: 48px; font-size: 1rem; }
+.turn-card h2, .turn-card h3 { margin-bottom: 0; font-family: var(--font); font-size: 1.25rem; font-weight: 650; overflow-wrap: anywhere; }
+.turn-card p, .turn-card .eyebrow { margin: 0 0 4px; font-size: .75rem; }
+.turn-card small { color: var(--muted); }
+.dice-card { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; padding: 30px; border-radius: var(--radius); border: 1px solid var(--border); background: radial-gradient(ellipse at 50% 30%, rgba(230,180,97,.08), transparent 65%), var(--surface); text-align: center; }
+.dice-card::before, .dice-card::after { position: absolute; color: var(--gold); pointer-events: none; }
+.dice-card::before { content: "✦"; left: 15%; top: 25%; font-size: 22px; opacity: .5; }
+.dice-card::after { content: "✧"; right: 15%; top: 40%; font-size: 33px; opacity: .3; }
+.dice { display: inline-flex; align-items: center; justify-content: center; width: 116px; height: 116px; margin: 8px 0 24px; padding: 23px; border: 0; border-radius: 25px; background: linear-gradient(135deg, #fffdf5, #e8dcc5); color: var(--red); box-shadow: 0 9px 0 #c7bca9, 0 21px 38px rgba(0,0,0,.27), inset 0 2px 3px white; font-size: 3.8rem; font-weight: 700; line-height: 1; transform: rotate(-7deg); }
+.dice-face { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); align-items: center; justify-items: center; width: 100%; height: 100%; gap: 5px; }
+.pip { display: block; width: 14px; height: 14px; background: var(--red); border-radius: 50%; box-shadow: inset 0 1px 2px rgba(0,0,0,.2); }
+.dice-face[data-value] .pip { visibility: hidden; }
+.dice-face[data-value="1"] .pip:nth-child(5),
+.dice-face[data-value="2"] .pip:nth-child(1), .dice-face[data-value="2"] .pip:nth-child(9),
+.dice-face[data-value="3"] .pip:nth-child(1), .dice-face[data-value="3"] .pip:nth-child(5), .dice-face[data-value="3"] .pip:nth-child(9),
+.dice-face[data-value="4"] .pip:nth-child(1), .dice-face[data-value="4"] .pip:nth-child(3), .dice-face[data-value="4"] .pip:nth-child(7), .dice-face[data-value="4"] .pip:nth-child(9),
+.dice-face[data-value="5"] .pip:nth-child(1), .dice-face[data-value="5"] .pip:nth-child(3), .dice-face[data-value="5"] .pip:nth-child(5), .dice-face[data-value="5"] .pip:nth-child(7), .dice-face[data-value="5"] .pip:nth-child(9),
+.dice-face[data-value="6"] .pip:nth-child(1), .dice-face[data-value="6"] .pip:nth-child(3), .dice-face[data-value="6"] .pip:nth-child(4), .dice-face[data-value="6"] .pip:nth-child(6), .dice-face[data-value="6"] .pip:nth-child(7), .dice-face[data-value="6"] .pip:nth-child(9) { visibility: visible; }
+.dice.is-rolling, .dice.rolling { animation: dice-shake .54s ease-in-out infinite; }
+.dice-card .btn { width: min(100%, 300px); }
+.dice-hint { margin: 18px 0 0; color: var(--muted); font-size: .875rem; }
+.dice-card h3 { margin-bottom: 8px; }
+.dice-card p:not(.dice-hint) { color: var(--muted); }
+.action-card { padding: 26px; border: 1px solid rgba(230,180,97,.28); border-radius: var(--radius); background: linear-gradient(145deg, #263044, #19263c); }
+.action-card .eyebrow { margin-bottom: 12px; }
+.action-title, .action-card h2 { font-size: 1.75rem; margin-bottom: 10px; }
+.action-description { color: var(--muted); font-size: .9375rem; line-height: 1.65; }
+.action-choices { display: grid; gap: 16px; margin: 22px 0; }
+.choice-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.action-card .field:last-child { margin-bottom: 0; }
+.action-card > .btn:last-child { width: 100%; }
+.action-card .inline-actions { margin-top: 20px; }
+.action-card .inline-actions .btn { flex: 1; }
+.action-card .help-text { font-size: .8125rem; }
+.progress-track { height: 5px; width: 100%; overflow: hidden; background: rgba(255,255,255,.07); border-radius: 20px; }
+.progress-fill { height: 100%; max-width: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--gold), var(--gold-bright)); transition: width .3s ease; }
+.progress-caption { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; font-size: .8125rem; color: var(--muted); }
+
+/* Every present has one visible place at the table. */
+.players-panel { min-width: 0; }
+.players-panel > .section-heading { padding-inline: 3px; }
+.players-panel > .section-heading h2 { font-size: 1.75rem; }
+.players-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.player-card { min-width: 0; padding: 20px; margin-bottom: 14px; border: 1px solid var(--border); border-radius: 19px; background: rgba(23,36,59,.9); transition: border-color .2s, background .2s; }
+.players-grid > .player-card { margin-bottom: 0; }
+.player-card.is-current { border-color: rgba(230,180,97,.66); background: linear-gradient(135deg, rgba(230,180,97,.09), rgba(23,36,59,.98) 70%); }
+.player-heading { display: flex; align-items: center; gap: 11px; margin-bottom: 17px; }
+.player-heading h3 { margin-bottom: 1px; font-size: .9375rem; overflow-wrap: anywhere; }
+.player-heading .avatar { width: 34px; height: 34px; font-size: .8125rem; }
+.player-meta { min-width: 0; flex: 1; }
+.player-meta small { color: var(--muted); font-size: .75rem; }
+.player-count { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; min-width: 29px; height: 29px; padding-inline: 8px; border-radius: 9px; background: rgba(255,255,255,.07); color: var(--gold-bright); font-size: .8125rem; font-weight: 600; }
+.player-gifts, .gift-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(83px, 1fr)); gap: 8px; }
+.gift-grid { grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); gap: 12px; }
+.gift-tile { position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; min-width: 0; min-height: 92px; padding: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,.1); border-radius: 11px; background: linear-gradient(145deg, #31465b, #23374c); color: var(--cream); text-align: left; }
+button.gift-tile:hover { border-color: var(--gold); background: #35485e; }
+.gift-tile.is-wrapped { background: linear-gradient(140deg, #9b3443, #762c3b); }
+.gift-tile.is-wrapped::before { content: ""; position: absolute; top: 0; right: 19px; bottom: 0; width: 9px; background: rgba(230,180,97,.24); pointer-events: none; }
+.gift-tile.is-wrapped::after { content: ""; position: absolute; left: 0; right: 0; top: 24px; height: 9px; background: rgba(230,180,97,.18); pointer-events: none; }
+.gift-tile > * { position: relative; z-index: 1; }
+.gift-tile svg, .gift-tile .gift-icon { width: 21px; height: 21px; margin-bottom: 8px; color: var(--gold-bright); }
+.gift-number { display: block; margin-bottom: 2px; font-size: .875rem; color: rgba(255,248,233,.7); font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+.gift-label { display: block; max-width: 100%; font-size: .875rem; font-weight: 550; line-height: 1.35; overflow-wrap: anywhere; }
+.gift-choice { display: flex; align-items: center; gap: 10px; min-height: 54px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: rgba(5,15,32,.26); color: var(--cream); text-align: left; }
+.gift-choice.selected, .gift-choice.is-selected, .gift-choice[aria-pressed="true"] { border-color: var(--gold); background: rgba(230,180,97,.09); }
+.gift-choice:hover { border-color: rgba(230,180,97,.7); }
+.gift-choice .gift-number { margin-bottom: 0; }
+.gift-choice .gift-label { font-size: .875rem; }
+.gift-choice input { margin-top: 0; }
+.status-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border-radius: 7px; background: rgba(230,180,97,.1); color: var(--gold-bright); font-size: .875rem; line-height: 1.3; }
+.status-pill.success { background: rgba(142,211,182,.1); color: var(--green); }
+.status-pill.warning { background: rgba(198,64,77,.15); color: #ffb7bb; }
+.empty-state { padding: 24px; border: 1px dashed rgba(215,226,240,.15); border-radius: 13px; color: var(--muted); text-align: center; font-size: .875rem; line-height: 1.6; }
+.empty-state svg { display: block; width: 28px; height: 28px; margin: 0 auto 10px; opacity: .5; }
+.player-card .empty-state { padding: 15px 10px; font-size: .8125rem; }
+.pool-panel { margin-top: 22px; }
+.pool-panel .gift-grid { grid-template-columns: repeat(auto-fill, minmax(75px, 1fr)); }
+.pool-panel .gift-tile { min-height: 75px; }
+.history-list { list-style: none; margin: 0; padding: 0; }
+.history-item { padding: 13px 0; border-bottom: 1px solid var(--border); color: var(--muted); font-size: .875rem; line-height: 1.6; }
+.history-item:first-child { padding-top: 0; }
+.history-item:last-child { border-bottom: 0; padding-bottom: 0; }
+.history-item strong { color: var(--cream); font-weight: 550; }
+.history-item time { display: block; margin-top: 4px; color: #8493ac; font-size: .75rem; font-variant-numeric: tabular-nums; }
+
+/* Pause, rules, gift names and final keepsakes. */
+.modal-backdrop { position: fixed; z-index: 100; inset: 0; display: flex; align-items: center; justify-content: center; padding: 28px; background: rgba(3,9,20,.75); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.modal { position: relative; width: min(680px, 100%); max-height: calc(100dvh - 56px); overflow: auto; border: 1px solid rgba(230,180,97,.2); border-radius: 24px; background: #17243a; color: var(--cream); box-shadow: 0 30px 110px rgba(0,0,0,.45); animation: modal-appear .2s ease-out; }
+.modal.wide { width: min(940px, 100%); }
+.modal-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; padding: 28px 30px 0; }
+.modal-header h2 { margin-bottom: 0; font-size: 1.9rem; }
+.modal-header .icon-button { margin-top: -6px; margin-right: -6px; border: 0; }
+.modal-body { padding: 24px 30px; }
+.modal-body > :last-child { margin-bottom: 0; }
+.modal-footer { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px; padding: 18px 30px 26px; border-top: 1px solid var(--border); }
+.modal-open { overflow: hidden; }
+.rules-table { width: 100%; border-collapse: collapse; margin: 16px 0 24px; font-size: .875rem; }
+.rules-table th, .rules-table td { padding: 12px 11px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+.rules-table th { color: var(--gold); font-size: .875rem; font-weight: 600; }
+.rules-table td:first-child { width: 40px; font-weight: 650; color: var(--gold-bright); }
+.rules-table td { color: var(--muted); }
+.rules-table strong { color: var(--cream); }
+.rules-table tr:last-child td { border-bottom: 0; }
+.rules-note { padding: 16px; border-left: 2px solid var(--gold); border-radius: 0 10px 10px 0; background: rgba(230,180,97,.06); color: var(--muted); font-size: .875rem; }
+.toast { position: fixed; z-index: 200; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); max-width: calc(100vw - 32px); padding: 13px 20px; border: 1px solid rgba(230,180,97,.35); border-radius: 12px; background: #26344b; color: var(--cream); box-shadow: 0 8px 30px rgba(0,0,0,.35); transform: translateX(-50%); font-size: .875rem; text-align: center; animation: toast-appear .2s ease-out; }
+.toast.error { border-color: rgba(242,138,138,.6); background: #542f3d; }
+.summary-hero { position: relative; text-align: center; padding: 20px 0 36px; }
+.summary-hero h1 { font-size: clamp(2.6rem, 5vw, 4.5rem); }
+.summary-hero .eyebrow { justify-content: center; }
+.summary-hero .hero-subtitle { margin-inline: auto; }
+.summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 20px; }
+.summary-card { padding: 26px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.summary-card .player-heading { margin-bottom: 22px; }
+.summary-card h3 { font-family: var(--serif); font-size: 1.6rem; font-weight: 400; }
+.summary-card .avatar { width: 46px; height: 46px; font-size: 1rem; }
+.summary-card .gift-tile { min-height: 100px; }
+.confetti-piece { position: fixed; z-index: 50; top: -20px; width: 8px; height: 12px; background: var(--gold); pointer-events: none; animation: confetti-fall 3.5s ease-in forwards; }
+.confetti-piece:nth-child(3n) { background: var(--red-bright); }
+.confetti-piece:nth-child(3n + 1) { background: var(--green); }
+.notice { padding: 15px 18px; margin-bottom: 20px; border: 1px solid rgba(230,180,97,.24); border-radius: 12px; background: rgba(230,180,97,.06); color: var(--gold-bright); font-size: .875rem; }
+.notice.error { border-color: rgba(242,138,138,.35); color: #ffb7bb; background: rgba(165,43,58,.13); }
+.notice.success { border-color: rgba(142,211,182,.3); color: var(--green); background: rgba(142,211,182,.05); }
+.notice p:last-child { margin-bottom: 0; }
+
+/* Layouts for the actual game screens and their compact table controls. */
+.btn.compact { min-height: 40px; padding: 9px 13px; font-size: .875rem; border-radius: 10px; }
+.full-width { width: 100%; }
+.topbar .btn.compact { min-height: 42px; }
+.topbar .btn.compact > span[aria-hidden] { display: inline-grid; place-items: center; width: 19px; height: 19px; border: 1px solid currentColor; border-radius: 50%; font-size: .8125rem; }
+.turn-card { justify-content: space-between; }
+.turn-person { display: flex; align-items: center; gap: 13px; min-width: 0; }
+.turn-person > div { min-width: 0; }
+.turn-person h2 { margin: 0; overflow-wrap: anywhere; }
+.turn-person .panel-kicker { margin-bottom: 5px; }
+.turn-card > .status-pill { flex-shrink: 0; white-space: nowrap; }
+.player-meta { display: flex; align-items: center; gap: 10px; }
+.player-meta h3 { margin-bottom: 0; }
+.player-meta h2 { margin-bottom: 0; font-size: 1.5rem; overflow-wrap: anywhere; }
+.round-tabs { width: fit-content; max-width: 100%; margin-bottom: 14px; flex-wrap: wrap; }
+.session-toolbar { min-height: 40px; margin-bottom: 23px; gap: 12px; }
+.save-status { color: #a4b9ae; font-size: .8125rem; }
+.round-note { display: flex; align-items: center; gap: 10px; padding: 0 7px; color: var(--muted); font-size: .875rem; }
+.round-note > svg { width: 20px; height: 20px; color: var(--gold); }
+.round-note strong { color: var(--cream); font-weight: 550; }
+.dice-card { padding: 26px; text-align: left; align-items: stretch; }
+.dice-card::before { top: 20%; left: 7%; font-size: 13px; opacity: .3; }
+.dice-card::after { top: 18%; right: 6%; font-size: 18px; opacity: .2; }
+.dice-area { display: grid; grid-template-columns: 102px minmax(0,1fr); align-items: center; gap: 24px; width: 100%; }
+.dice-area > div { min-width: 0; }
+.dice-area .dice { width: 102px; height: 102px; padding: 20px; border-radius: 22px; margin: 0; }
+.dice-area .eyebrow { margin-bottom: 7px; font-size: .6875rem; line-height: 1.55; letter-spacing: .1em; }
+.dice-area .dice-hint { margin: 0 0 17px; font-size: .875rem; }
+.dice-area .btn { width: 100%; padding-inline: 14px; }
+.manual-dice { width: 100%; margin-top: 25px; padding-top: 15px; border-top: 1px solid var(--border); text-align: left; }
+.manual-dice summary, .history-panel summary { cursor: pointer; list-style: none; }
+.manual-dice summary::-webkit-details-marker, .history-panel summary::-webkit-details-marker { display: none; }
+.manual-dice summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--muted); font-size: .8125rem; }
+.manual-dice summary::after, .history-panel summary::after { content: "+"; color: var(--gold); font-size: 1.15rem; line-height: 1; }
+.manual-dice[open] summary::after, .history-panel[open] summary::after { content: "−"; }
+.manual-dice summary:hover { color: var(--cream); }
+.manual-faces { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 8px; margin-top: 14px; }
+.manual-faces .btn { width: 100%; min-height: 42px; padding: 8px; font-size: 1rem; }
+.manual-dice .help-text { margin-top: 13px; }
+.timer-card { padding: 17px 18px; background: rgba(5,14,30,.24); border: 1px solid var(--border); border-radius: 16px; }
+.timer-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.timer-row .timer-pill { display: flex; align-items: flex-start; flex-direction: column; gap: 3px; min-height: auto; padding: 0; border: 0; border-radius: 0; background: transparent; }
+.timer-label { color: var(--muted); font-size: .8125rem; }
+.timer-row .timer-pill strong { font-size: .9375rem; letter-spacing: .01em; }
+.timer-row .timer-pill.paused { color: var(--gold); }
+.timer-row .inline-actions { gap: 3px; }
+.timer-row .btn.compact { min-height: 38px; padding: 8px 10px; font-size: .8125rem; }
+.timer-card .progress-track { margin-top: 15px; }
+.timer-card .help-text { margin-top: 13px; }
+.choice-section { min-width: 0; margin-top: 23px; }
+.choice-section > h3 { margin-bottom: 12px; font-size: .9375rem; }
+.action-choices { grid-template-columns: repeat(auto-fit,minmax(145px,1fr)); gap: 9px; max-height: 420px; overflow-y: auto; overscroll-behavior-y: contain; margin: 13px -3px 22px; padding: 3px; scrollbar-width: thin; scrollbar-color: #5a6480 transparent; }
+.gift-choice { position: relative; min-width: 0; min-height: 70px; padding: 11px; gap: 9px; }
+.gift-choice > span:nth-child(2) { flex: 1; min-width: 0; }
+.gift-choice .gift-number { color: #aeb8cc; font-size: .8125rem; overflow-wrap: anywhere; line-height: 1.4; margin-bottom: 3px; }
+.gift-choice-icon { display: inline-flex; align-items: center; justify-content: center; width: 31px; min-width: 31px; height: 35px; border-radius: 8px; color: var(--gold-bright); background: rgba(230,180,97,.08); }
+.gift-choice.is-wrapped .gift-choice-icon { background: rgba(198,64,77,.18); }
+.gift-choice-icon svg { width: 20px; height: 20px; display: block; }
+.choice-check { position: absolute; top: -1px; right: -1px; display: inline-grid; place-items: center; width: 21px; height: 21px; border-radius: 0 11px 0 8px; color: var(--night); background: var(--gold); }
+.choice-check svg { width: 13px; height: 13px; }
+.gift-choice.is-selected { padding-right: 17px; }
+.recipient-note { padding: 11px 13px; color: var(--muted); background: rgba(230,180,97,.06); border-radius: 10px; font-size: .875rem; }
+.recipient-note strong { color: var(--gold-bright); }
+.recipient-choices { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; margin-bottom: 22px; }
+.recipient-choice { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: rgba(5,15,32,.26); color: var(--cream); text-align: left; transition: background .15s, border-color .15s; }
+.recipient-choice .avatar { width: 32px; height: 32px; font-size: .75rem; }
+.recipient-choice > span:last-child { min-width: 0; }
+.recipient-choice strong { display: block; font-size: .875rem; overflow-wrap: anywhere; }
+.recipient-choice small { display: block; color: var(--muted); font-size: .8125rem; margin-top: 2px; }
+.recipient-choice:hover { border-color: rgba(230,180,97,.7); }
+.recipient-choice.is-selected { border-color: var(--gold); background: rgba(230,180,97,.09); }
+.pass-row { display: grid; grid-template-columns: minmax(100px,.8fr) minmax(0,1.2fr); align-items: center; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--border); font-size: .875rem; }
+.pass-row:last-child { border-bottom: 0; }
+.pass-row label { font-weight: 550; overflow-wrap: anywhere; }
+.pass-row label small { display: block; margin-top: 3px; color: var(--muted); font-weight: 400; font-size: .8125rem; }
+.pass-row select { min-height: 44px; padding: 9px 32px 9px 11px; font-size: .875rem; background-position: right 11px center; }
+.gift-mini-icon { display: inline-flex; width: 22px; height: 24px; align-items: center; justify-content: center; flex-shrink: 0; color: var(--gold-bright); }
+.gift-mini-icon svg { display: block; width: 22px; height: 22px; min-width: 22px; max-width: 22px; margin: 0; }
+.gift-tile .gift-mini-icon { margin-bottom: 8px; }
+.empty-player { grid-column: 1 / -1; margin: 0; padding: 16px 10px; border: 1px dashed rgba(215,226,240,.12); border-radius: 10px; color: #91a0b7; text-align: center; font-size: .8125rem; }
+.idle-tip { display: flex; align-items: flex-start; gap: 13px; padding: 18px 20px; color: var(--muted); border: 1px dashed var(--border); border-radius: 15px; font-size: .875rem; }
+.idle-tip > svg { width: 23px; height: 23px; margin-top: 2px; color: var(--gold); opacity: .7; }
+.idle-tip strong { display: block; margin-bottom: 5px; color: #cdd5e1; font-weight: 550; }
+.idle-tip p { margin: 0; font-size: .8125rem; line-height: 1.65; }
+.history-panel { padding: 18px 20px; border: 1px solid var(--border); border-radius: 15px; background: rgba(8,16,31,.18); }
+.history-panel summary { display: flex; align-items: center; gap: 9px; color: var(--cream); font-size: .875rem; font-weight: 550; }
+.history-panel summary span { margin-left: auto; color: #8e9bb1; font-size: .75rem; font-weight: 400; }
+.history-panel summary::after { margin-left: 5px; }
+.history-panel .history-list { max-height: 380px; overflow-y: auto; margin-top: 20px; padding-right: 4px; scrollbar-width: thin; scrollbar-color: #5a6480 transparent; }
+.history-panel .history-item { display: flex; align-items: flex-start; gap: 12px; font-size: .8125rem; }
+.history-panel .history-item time { min-width: 38px; margin: 2px 0 0; }
+.history-panel .history-item > span { flex: 1; }
+.gift-editor-list { display: flex; flex-direction: column; gap: 0; margin: 22px 0; }
+.gift-edit-row { display: grid; grid-template-columns: minmax(95px,.68fr) minmax(0,1.32fr); align-items: center; gap: 15px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.gift-edit-row:first-child { padding-top: 0; }
+.gift-edit-row:last-child { border-bottom: 0; }
+.gift-edit-row label { min-width: 0; }
+.gift-edit-row label strong { color: var(--gold-bright); font-size: .875rem; font-weight: 550; }
+.gift-edit-row label small { display: block; color: var(--muted); font-size: .8125rem; overflow-wrap: anywhere; }
+.gift-edit-row input { min-width: 0; font-size: .9375rem; }
+.intermission-panel .gift-editor-list { max-height: 520px; overflow-y: auto; padding-right: 6px; scrollbar-width: thin; scrollbar-color: #5a6480 transparent; }
+.sticky-start { position: sticky; bottom: 0; z-index: 2; padding-top: 18px; background: linear-gradient(0deg,#17243b 80%,transparent); }
+.sticky-start .help-text { margin-top: 12px; }
+.table-note { margin-top: 25px; padding: 16px 18px; background: rgba(16,16,28,.23); border: 1px solid rgba(255,255,255,.07); border-radius: 13px; font-size: .875rem; }
+.table-note strong { display: block; font-weight: 550; margin-bottom: 6px; color: var(--gold-bright); }
+.table-note p { margin: 0; color: #cfbfc9; font-size: .8125rem; line-height: 1.65; }
+.preview-panel .preview-caption h2 { max-width: none; font-size: clamp(1.75rem,2.4vw,2.4rem); line-height: 1.15; }
+.preview-panel .preview-caption p { margin-bottom: 0; color: #dbc5cf; font-size: .9375rem; line-height: 1.7; }
+.setup-bottom { display: flex; flex-direction: column; align-items: center; gap: 1px; padding-top: 5px; }
+.setup-bottom .footer-note { margin-bottom: 5px; }
+.storage-warning { position: fixed; z-index: 90; left: 16px; right: 16px; bottom: 16px; max-width: 840px; margin-inline: auto; padding: 15px 20px; border: 1px solid #e6b461; border-radius: 13px; background: #4a352a; color: #ffe4b9; box-shadow: var(--shadow); font-size: .875rem; line-height: 1.6; }
+.menu-options { display: flex; flex-direction: column; gap: 11px; margin-bottom: 23px; }
+.menu-options .btn { justify-content: flex-start; width: 100%; }
+.results-hero { padding: 35px 0 14px; }
+.results-hero .eyebrow { justify-content: center; }
+.results-hero .hero-subtitle { margin-inline: auto; }
+.result-stats { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; margin: 25px 0 0; color: var(--muted); font-size: .875rem; }
+.result-stats > span { padding: 5px 12px; border: 1px solid var(--border); border-radius: 8px; background: rgba(255,255,255,.025); }
+.result-gifts { padding: 0; margin: 0; list-style: none; }
+.result-gifts li { display: flex; align-items: flex-start; gap: 14px; padding: 15px 0; border-bottom: 1px solid var(--border); }
+.result-gifts li:last-child { border-bottom: 0; padding-bottom: 0; }
+.result-gifts .gift-mini-icon { width: 34px; min-width: 34px; height: 38px; margin-top: 3px; border-radius: 9px; background: rgba(230,180,97,.08); }
+.result-gifts small { display: block; color: var(--muted); font-size: .8125rem; margin-bottom: 3px; }
+.result-gifts strong { display: block; color: var(--cream); font-size: .9375rem; font-weight: 550; overflow-wrap: anywhere; }
+.results-actions { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; margin: 32px 0; }
+.results-actions + .history-panel { max-width: 760px; margin-inline: auto; }
+.results-actions ~ .session-toolbar { max-width: 760px; margin: 20px auto 0; }
+.phase-hero { margin-top: 30px; }
+.phase-hero h1 { font-size: clamp(2.7rem,4.7vw,4.6rem); }
+.modal-open body, body.modal-open { overflow: hidden; }
+
+@keyframes dice-shake { 0%, 100% { transform: rotate(-7deg) translateY(0); } 25% { transform: rotate(14deg) translateY(-8px); } 50% { transform: rotate(-13deg) translateY(-3px); } 75% { transform: rotate(10deg) translateY(-11px); } }
+@keyframes modal-appear { from { opacity: 0; transform: translateY(12px) scale(.99); } to { opacity: 1; transform: none; } }
+@keyframes toast-appear { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes confetti-fall { to { transform: translateY(110vh) rotate(620deg); opacity: .2; } }
+
+@media (min-width: 1500px) {
+  .screen { padding-top: 56px; }
+  .game-layout { grid-template-columns: minmax(380px, .8fr) minmax(0, 1.2fr); }
+  .players-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 1100px) {
+  .container { width: calc(100% - 48px); }
+  .setup-layout { gap: 20px; grid-template-columns: minmax(0,1.1fr) minmax(0,.9fr); }
+  .panel, .preview-panel { padding: 24px; }
+  .preview-stage { gap: 6px; }
+  .preview-gift { width: 90px; height: 100px; }
+  .preview-gift:nth-child(2) { width: 112px; height: 145px; }
+  .preview-gift:nth-child(3) { width: 75px; }
+  .game-layout { grid-template-columns: minmax(300px,.85fr) minmax(0,1.15fr); gap: 20px; }
+  .player-card { padding: 16px; }
+  .players-grid { grid-template-columns: 1fr; }
+  .summary-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 760px) {
+  .container { width: calc(100% - 36px); }
+  .topbar { min-height: 85px; padding-block: 16px; gap: 12px; }
+  .brand { gap: 10px; }
+  .brand-mark { width: 42px; height: 42px; border-radius: 13px; }
+  .brand-mark svg { width: 25px; height: 25px; }
+  .brand-title { font-size: 1.15rem; }
+  .brand-subtitle { font-size: .625rem; letter-spacing: .11em; }
+  .nav-actions { gap: 5px; }
+  .nav-actions .btn { min-height: 40px; padding: 9px 11px; font-size: .8125rem; }
+  .nav-actions .icon-button { width: 38px; min-width: 38px; height: 38px; padding: 8px; }
+  .screen { padding-block: 30px 40px; }
+  .hero { margin-bottom: 27px; }
+  h1 { font-size: clamp(2.7rem, 8vw, 3.6rem); margin-bottom: 16px; }
+  .hero-subtitle { font-size: 1rem; }
+  .eyebrow { margin-bottom: 14px; font-size: .6875rem; }
+  .setup-layout { grid-template-columns: 1fr; gap: 20px; }
+  .setup-panel { order: 0; }
+  .preview-panel { min-height: auto; padding: 25px; }
+  .preview-panel h2 { max-width: 55%; font-size: 1.9rem; }
+  .preview-stage { position: absolute; right: 18px; top: 20px; width: 42%; height: 160px; margin: 0; transform: scale(.75); transform-origin: right center; }
+  .preview-caption { max-width: 54%; font-size: .875rem; }
+  .preview-panel .stat-row { gap: 22px; }
+  .game-layout { grid-template-columns: 1fr; gap: 26px; }
+  .play-column { gap: 15px; }
+  .turn-card { padding: 17px 20px; }
+  .dice-card { padding: 24px; }
+  .dice { width: 100px; height: 100px; margin-bottom: 22px; padding: 20px; border-radius: 21px; }
+  .pip { width: 12px; height: 12px; }
+  .dice-card::before { left: 21%; }
+  .dice-card::after { right: 19%; }
+  .session-toolbar { gap: 12px; margin-bottom: 20px; }
+  .round-tabs { flex: 1; }
+  .round-step { flex: 1; padding: 9px 12px; font-size: .8125rem; }
+  .players-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+  .player-gifts { grid-template-columns: repeat(auto-fill,minmax(70px,1fr)); }
+  .gift-tile { padding: 10px; min-height: 88px; }
+  .action-card { padding: 24px; }
+  .action-title, .action-card h2 { font-size: 1.65rem; }
+  .summary-grid { gap: 14px; }
+  .summary-card { padding: 20px; }
+  .modal-backdrop { padding: 18px; }
+  .modal { max-height: calc(100dvh - 36px); border-radius: 20px; }
+  .modal-header { padding: 24px 22px 0; }
+  .modal-body { padding: 22px; }
+  .modal-footer { padding: 18px 22px 22px; }
+  .modal-header h2 { font-size: 1.7rem; }
+  .topbar .nav-label { display: none; }
+  .topbar .btn.compact { width: 38px; min-width: 38px; min-height: 38px; padding: 8px; }
+  .turn-card { gap: 12px; }
+  .turn-card .status-pill { font-size: .8125rem; }
+  .preview-panel .preview-caption h2 { font-size: 1.8rem; }
+  .preview-panel .preview-caption p { font-size: .875rem; }
+  .dice-area { grid-template-columns: 102px minmax(0,1fr); gap: 24px; }
+  .session-toolbar .inline-actions { gap: 3px; }
+  .session-toolbar .btn.compact { padding: 8px 11px; }
+  .action-choices { max-height: 360px; }
+  .recipient-choices { gap: 9px; }
+  .gift-editor-list { margin-top: 20px; }
+  .intermission-panel .gift-editor-list { max-height: 420px; }
+  .result-gifts li { gap: 11px; }
+  .phase-hero { margin-top: 25px; }
+}
+@media (max-width: 480px) {
+  .container { width: calc(100% - 28px); }
+  .brand-subtitle { display: none; }
+  .brand-title { font-size: 1.05rem; }
+  .brand-mark { width: 38px; height: 38px; }
+  .nav-actions .btn { padding: 9px; }
+  .nav-actions .btn svg { width: 17px; height: 17px; }
+  .nav-actions .button-label { display: none; }
+  .panel, .action-card { padding: 22px 19px; border-radius: 20px; }
+  .section-heading { gap: 10px; }
+  .section-heading h2 { font-size: 1.6rem; }
+  .field-row { gap: 12px; }
+  .input-with-button { gap: 8px; }
+  .input-with-button .btn { padding-inline: 14px; }
+  .mode-options { gap: 9px; }
+  .mode-card { padding: 15px 12px; }
+  .mode-card input { right: 10px; top: 13px; }
+  .mode-card strong { font-size: .875rem; }
+  .mode-card small, .mode-card p { font-size: .875rem; }
+  .preview-panel { padding: 22px; }
+  .preview-panel h2 { font-size: 1.65rem; }
+  .preview-stage { right: 2px; transform: scale(.65); }
+  .preview-panel::before { top: 20px; right: 24px; font-size: 23px; }
+  .preview-panel::after { display: none; }
+  .stat-row { gap: 18px; }
+  .stat strong { font-size: 1.25rem; }
+  .stat span { font-size: .75rem; }
+  .round-tabs { width: 100%; flex-basis: 100%; }
+  .timer-pill { min-height: 42px; padding: 8px 13px; }
+  .players-grid { grid-template-columns: 1fr; }
+  .player-card { padding: 18px; }
+  .player-gifts { grid-template-columns: repeat(auto-fill,minmax(85px,1fr)); }
+  .player-heading h3 { font-size: 1rem; }
+  .player-meta small { font-size: .8125rem; }
+  .summary-grid { grid-template-columns: 1fr; }
+  .summary-card { padding: 22px; }
+  .summary-card .gift-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .modal-backdrop { padding: 12px; }
+  .modal { max-height: calc(100dvh - 24px); }
+  .modal-header { padding: 23px 20px 0; }
+  .modal-body { padding: 20px; }
+  .modal-footer { padding: 16px 20px 20px; }
+  .modal-footer .btn { flex: 1; }
+  .rules-table th, .rules-table td { padding: 10px 6px; }
+  .rules-table { font-size: .875rem; }
+  .toast { width: calc(100vw - 28px); bottom: max(14px, env(safe-area-inset-bottom)); }
+  .round-tabs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px; padding: 4px; }
+  .round-step { min-height: 36px; padding: 8px; font-size: .8125rem; white-space: nowrap; }
+  .session-toolbar { margin-bottom: 20px; gap: 5px; }
+  .session-toolbar .inline-actions { width: 100%; justify-content: space-between; gap: 0; }
+  .session-toolbar .btn.compact { min-height: 40px; padding: 8px 6px; font-size: .8125rem; }
+  .session-toolbar .btn.compact svg { width: 16px; height: 16px; }
+  .save-status { font-size: .75rem; padding-left: 4px; }
+  .turn-person { gap: 11px; }
+  .turn-card { padding: 16px 17px; }
+  .turn-card .avatar { width: 40px; height: 40px; }
+  .turn-card h2 { font-size: 1.1rem; }
+  .turn-card .status-pill { font-size: .75rem; padding: 5px 7px; }
+  .dice-card { padding: 23px 19px; }
+  .dice-area { grid-template-columns: 84px minmax(0,1fr); gap: 19px; }
+  .dice-area .dice { width: 84px; height: 84px; padding: 17px; border-radius: 18px; box-shadow: 0 7px 0 #c7bca9,0 16px 26px rgba(0,0,0,.24),inset 0 2px 3px white; }
+  .dice-area .pip { width: 10px; height: 10px; }
+  .dice-area .dice-hint { font-size: .8125rem; line-height: 1.6; margin-bottom: 12px; }
+  .dice-area .eyebrow { font-size: .625rem; letter-spacing: .08em; }
+  .dice-area .btn { min-height: 46px; padding: 10px 11px; font-size: .875rem; }
+  .dice-area .btn svg { width: 17px; height: 17px; }
+  .manual-dice { margin-top: 22px; }
+  .manual-faces { gap: 6px; }
+  .timer-card { padding: 15px; }
+  .timer-row { gap: 11px; }
+  .timer-row .inline-actions { gap: 1px; }
+  .timer-row .btn.compact { font-size: .75rem; padding: 8px; }
+  .timer-row .timer-pill strong { font-size: .875rem; }
+  .timer-label { font-size: .75rem; }
+  .gift-choice { padding: 10px; gap: 8px; }
+  .gift-choice-icon { width: 27px; min-width: 27px; height: 31px; }
+  .gift-choice-icon svg { width: 18px; height: 18px; }
+  .action-choices { grid-template-columns: repeat(auto-fit,minmax(135px,1fr)); gap: 8px; }
+  .recipient-choice { padding: 10px; gap: 8px; }
+  .recipient-choice .avatar { width: 28px; height: 28px; }
+  .pass-row { gap: 9px; grid-template-columns: minmax(90px,.7fr) minmax(0,1.3fr); }
+  .pass-row select { font-size: .8125rem; }
+  .history-panel { padding: 17px; }
+  .history-panel summary { font-size: .8125rem; }
+  .history-panel summary span { font-size: .6875rem; }
+  .gift-edit-row { grid-template-columns: minmax(85px,.65fr) minmax(0,1.35fr); gap: 11px; }
+  .gift-edit-row input { min-height: 46px; padding: 11px; font-size: .875rem; }
+  .preview-panel .preview-caption h2 { font-size: 1.6rem; }
+  .preview-panel .preview-caption { max-width: 56%; }
+  .preview-panel .stat-row { padding-top: 20px; margin-top: 20px; }
+  .preview-panel .table-note { margin-top: 20px; padding: 14px; }
+  .setup-bottom .footer-note { padding-inline: 8px; }
+  .results-hero { padding-top: 22px; }
+  .result-stats { gap: 8px; margin-top: 20px; font-size: .8125rem; }
+  .result-stats > span { padding: 5px 9px; }
+  .results-actions { gap: 9px; margin-block: 25px; }
+  .results-actions .btn { flex: 1; min-width: 140px; }
+  .storage-warning { left: 10px; right: 10px; bottom: 10px; padding: 13px 15px; }
+}
+@media (max-width: 360px) {
+  .brand-title { font-size: .9rem; }
+  .brand { gap: 8px; }
+  .brand-mark { width: 34px; height: 34px; }
+  .topbar { gap: 7px; }
+  .nav-actions { gap: 3px; }
+  .nav-actions .icon-button, .topbar .btn.compact { width: 34px; min-width: 34px; height: 36px; min-height: 36px; }
+  .dice-area { grid-template-columns: 70px minmax(0,1fr); gap: 16px; }
+  .dice-area .dice { width: 70px; height: 70px; padding: 13px; }
+  .dice-area .pip { width: 9px; height: 9px; }
+  .action-choices, .recipient-choices { grid-template-columns: 1fr; }
+  .preview-panel .preview-caption { max-width: 62%; }
+  .preview-stage { right: -15px; transform: scale(.55); }
+  .round-step { font-size: .75rem; }
+  .session-toolbar .btn.compact { padding-inline: 4px; font-size: .75rem; }
+  .history-panel summary span { display: none; }
+}
+/* Host edition: one iPad on the table, with the presents kept in real life. */
+body {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.host-layout { display: grid; grid-template-columns: minmax(0,1fr) 285px; gap: 22px; align-items: stretch; }
+.host-table { display: flex; flex-direction: column; min-width: 0; padding: 26px; border-color: rgba(230,180,97,.2); background: radial-gradient(ellipse at 12% 35%,rgba(230,180,97,.065),transparent 58%),linear-gradient(145deg,#1d2c44,#152138); }
+.host-turn { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 18px; border-bottom: 1px solid var(--border); }
+.host-turn .turn-person { gap: 14px; }
+.host-turn .avatar { width: 48px; height: 48px; font-size: 1rem; }
+.host-turn h2 { font-family: var(--font); font-size: 1.5rem; font-weight: 650; line-height: 1.2; }
+.host-turn .panel-kicker { font-size: .875rem; line-height: 1.4; letter-spacing: .08em; }
+.host-turn .status-pill { font-size: 1rem; padding: 8px 12px; white-space: nowrap; }
+.host-stage { display: grid; grid-template-columns: 152px minmax(0,1fr); align-items: center; gap: 35px; min-height: 236px; padding: 25px 3px; flex: 1; }
+.host-die { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 17px; min-width: 0; }
+.dice-caption { display: block; flex-shrink: 0; min-height: 24px; color: var(--muted); font-size: 1rem; line-height: 1.5; text-align: center; white-space: nowrap; }
+.host-stage > .dice, .host-stage .dice { width: 140px; height: 140px; padding: 28px; margin: 0; border-radius: 29px; box-shadow: 0 11px 0 #c7bca9,0 23px 42px rgba(0,0,0,.26),inset 0 2px 3px white; }
+.host-stage .pip { width: 17px; height: 17px; }
+.host-instruction { min-width: 0; }
+.host-instruction .eyebrow, .host-instruction .panel-kicker { margin-bottom: 10px; font-size: 1rem; letter-spacing: .06em; line-height: 1.4; }
+.host-instruction h2 { margin: 0 0 13px; font-size: clamp(2rem,3.2vw,2.65rem); line-height: 1.15; }
+.host-instruction p:not(.eyebrow):not(.panel-kicker) { margin: 0; color: #d1d8e3; font-size: 1.25rem; line-height: 1.55; }
+.host-instruction strong { color: var(--cream); }
+.host-controls { display: flex; flex-direction: column; gap: 12px; margin-top: 5px; }
+.host-controls .btn, .host-controls .btn.large { width: 100%; min-height: 64px; padding: 17px 22px; font-size: 1.125rem; border-radius: 14px; }
+.host-controls .btn svg { width: 23px; height: 23px; }
+.host-controls .help-text { margin: 0; text-align: center; font-size: 1rem; }
+.host-bottom { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
+.host-bottom .btn { flex: 1; min-height: 48px; padding: 12px; font-size: 1rem; }
+.host-bottom .manual-dice { flex: 1; margin: 0; padding: 0; border: 0; }
+.host-bottom .manual-dice > summary { min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 12px; font-size: 1rem; }
+.host-bottom .manual-faces { grid-template-columns: repeat(6,minmax(0,1fr)); gap: 6px; }
+.host-bottom .manual-faces .btn { min-height: 48px; padding: 8px; }
+.seating-panel { display: flex; flex-direction: column; min-width: 0; padding: 23px; }
+.seating-panel h2 { font-size: 1.7rem; margin-bottom: 9px; }
+.seating-panel h3 { font-size: 1.0625rem; }
+.seating-panel .section-heading { align-items: flex-start; margin-bottom: 18px; }
+.seating-panel .section-heading h2 { margin: 0; }
+.seating-panel .section-heading > span { font-size: 1rem; }
+.seating-panel .panel-kicker, .seating-panel .help-text, .seating-panel > p { font-size: 1rem; }
+.host-sidebar-list { list-style: none; display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; max-height: 360px; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-width: thin; scrollbar-color: #5a6480 transparent; }
+.seat-row { display: flex; align-items: center; gap: 11px; min-height: 51px; padding: 9px 10px; border: 1px solid transparent; border-radius: 12px; color: #c3ccda; font-size: 1rem; line-height: 1.3; }
+.seat-row.is-current, .seat-row.current, .seat-row[aria-current="true"] { border-color: rgba(230,180,97,.55); background: rgba(230,180,97,.09); color: var(--cream); }
+.seat-row .avatar { width: 32px; height: 32px; font-size: .875rem; }
+.seat-row > span:not(.avatar):not(.seat-number), .seat-row strong { min-width: 0; overflow-wrap: anywhere; }
+.seat-row strong { font-weight: 550; }
+.seat-row small { display: block; margin-top: 3px; color: var(--gold); font-size: 1rem; }
+.seat-number { display: inline-grid; place-items: center; width: 26px; min-width: 26px; height: 26px; border-radius: 8px; background: rgba(255,255,255,.04); color: #8d9cb3; font-size: 1rem; font-variant-numeric: tabular-nums; }
+.seat-row.is-current .seat-number, .seat-row.current .seat-number { color: var(--gold-bright); background: rgba(230,180,97,.1); }
+.host-banner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 13px; margin-top: 18px; padding: 16px 18px; border: 1px solid rgba(230,180,97,.2); border-radius: 14px; background: rgba(230,180,97,.055); color: #d6d3cc; font-size: 1rem; line-height: 1.5; }
+.host-banner > svg { width: 23px; height: 23px; color: var(--gold); }
+.host-banner p { margin: 0; flex: 1; min-width: 180px; }
+.host-banner strong { color: var(--gold-bright); font-weight: 550; }
+.host-banner .btn { min-height: 48px; font-size: 1rem; }
+.seating-panel .host-banner { margin-top: auto; padding: 14px; }
+.seating-panel .host-banner p { min-width: 0; }
+.host-setup.hero { margin-bottom: 24px; }
+.host-setup h1 { font-size: clamp(2.6rem,4.7vw,3.3rem); margin-bottom: 13px; }
+.host-setup .eyebrow { margin-bottom: 12px; }
+.host-setup .hero-subtitle { font-size: 1.0625rem; line-height: 1.55; }
+.phase-card { position: relative; width: min(840px,100%); margin: 26px auto 0; padding: 38px; border: 1px solid rgba(230,180,97,.24); border-radius: 26px; background: radial-gradient(ellipse at 50% 0,rgba(165,43,58,.17),transparent 65%),var(--surface); text-align: center; }
+.phase-card .eyebrow, .phase-card .panel-kicker { justify-content: center; margin-bottom: 14px; font-size: 1rem; }
+.phase-icon { display: grid; place-items: center; width: 78px; height: 78px; margin: 0 auto 23px; border: 1px solid rgba(230,180,97,.25); border-radius: 23px; color: var(--gold-bright); background: rgba(230,180,97,.07); }
+.phase-icon svg { width: 40px; height: 40px; display: block; }
+.phase-card h1 { margin-bottom: 17px; font-size: clamp(2.7rem,5vw,4rem); }
+.phase-card h2 { margin-bottom: 17px; font-size: clamp(2.2rem,4vw,3.2rem); }
+.phase-card p:not(.eyebrow):not(.panel-kicker) { max-width: 650px; margin-inline: auto; font-size: 1.25rem; line-height: 1.6; color: #cbd4e2; }
+.phase-card .btn { min-height: 60px; padding: 16px 26px; font-size: 1.125rem; margin-top: 10px; }
+.phase-card .btn svg { width: 23px; height: 23px; }
+.end-note { margin: 23px auto 0; padding: 18px 22px; border: 1px solid rgba(230,180,97,.25); border-radius: 14px; background: rgba(230,180,97,.06); color: var(--gold-bright); font-size: 1.125rem; line-height: 1.6; }
+.phase-card .end-note { max-width: 650px; }
+
+/* iPad landscape: keep the current instruction and main action above the fold. */
+@media (min-width: 768px) and (max-width: 1366px) {
+  .container { width: calc(100% - 48px); }
+  .topbar { min-height: 82px; padding-top: max(14px,env(safe-area-inset-top,0px)); padding-bottom: 14px; }
+  .topbar .icon-button, .topbar .btn.compact { min-width: 48px; min-height: 48px; height: 48px; }
+  .topbar .icon-button { padding: 12px; }
+  .topbar .btn.compact { font-size: 1rem; padding: 12px 15px; }
+  .screen { padding-block: 22px 28px; }
+  .screen:has(.host-layout) { padding-top: 17px; }
+  .screen:has(.host-layout) > .round-tabs { margin-bottom: 8px; }
+  .screen:has(.host-layout) > .session-toolbar { min-height: 48px; margin-bottom: 13px; gap: 10px; }
+  .round-step { min-height: 40px; padding: 9px 14px; font-size: 1rem; }
+  .session-toolbar .btn.compact { min-height: 48px; padding: 12px; font-size: 1rem; }
+  .session-toolbar .save-status { font-size: 1rem; }
+  .host-layout { gap: 20px; grid-template-columns: minmax(0,1fr) 265px; }
+  .host-table { padding: 22px; }
+  .host-turn { padding-bottom: 14px; }
+  .host-stage { grid-template-columns: 136px minmax(0,1fr); gap: 26px; min-height: 208px; padding: 22px 0; }
+  .host-stage .dice { width: 128px; height: 128px; padding: 25px; border-radius: 26px; }
+  .host-stage .pip { width: 16px; height: 16px; }
+  .host-instruction h2 { font-size: 2.2rem; }
+  .host-instruction p:not(.eyebrow):not(.panel-kicker) { font-size: 1.25rem; line-height: 1.5; }
+  .host-instruction .eyebrow, .host-instruction .panel-kicker { font-size: 1rem; }
+  .host-controls { gap: 10px; margin-top: 0; }
+  .host-controls .btn, .host-controls .btn.large { min-height: 60px; padding: 15px 20px; }
+  .host-bottom { margin-top: 10px; gap: 6px; }
+  .host-bottom .btn { padding: 10px 8px; }
+  .seating-panel { padding: 21px; }
+  .host-sidebar-list { max-height: 305px; }
+  .seat-row { min-height: 48px; padding: 8px; gap: 9px; }
+  .host-layout .help-text, .host-layout .status-pill, .host-layout .panel-kicker { font-size: 1rem; }
+  .host-layout .timer-row .timer-pill strong { font-size: 1.0625rem; }
+  .host-layout .timer-row .timer-label { font-size: 1rem; }
+  .host-layout .timer-row .btn.compact { min-height: 48px; padding: 11px; font-size: 1rem; }
+  .host-setup { margin-bottom: 21px; }
+  .host-setup .eyebrow { font-size: 1rem; margin-bottom: 9px; }
+  .host-setup h1 { font-size: 3.125rem; }
+  .screen:has(.host-setup) .setup-panel { padding: 24px; }
+  .screen:has(.host-setup) .setup-panel h2 { font-size: 1.75rem; }
+  .screen:has(.host-setup) .form-label, .screen:has(.host-setup) .field > label, .screen:has(.host-setup) .help-text, .screen:has(.host-setup) .checkbox-field, .screen:has(.host-setup) .checkbox-field small { font-size: 1rem; }
+  .screen:has(.host-setup) .setup-panel .btn, .screen:has(.host-setup) input, .screen:has(.host-setup) select { min-height: 48px; }
+  .screen:has(.host-setup) input[type="checkbox"], .screen:has(.host-setup) input[type="radio"] { min-height: 22px; width: 22px; height: 22px; }
+  .screen:has(.host-setup) .player-chip { min-height: 48px; font-size: 1rem; }
+  .screen:has(.host-setup) .player-chip .icon-button { min-width: 40px; width: 40px; height: 40px; }
+  .screen:has(.host-setup) .field { margin-bottom: 17px; }
+  .screen:has(.host-setup) .divider { margin-block: 18px; }
+  .screen:has(.host-setup) .checkbox-field { padding-block: 10px; }
+  .screen:has(.host-setup) .preview-panel { padding: 24px; }
+  .screen:has(.host-setup) .preview-stage { height: 150px; margin: 0 0 19px; transform: scale(.85); transform-origin: bottom center; }
+  .screen:has(.host-setup) .preview-caption h2 { font-size: 1.9rem; }
+  .screen:has(.host-setup) .preview-caption p, .screen:has(.host-setup) .table-note p, .screen:has(.host-setup) .footer-note { font-size: 1rem; }
+  .screen:has(.host-setup) .table-note { margin-top: 18px; padding: 14px; }
+  .screen:has(.host-setup) .stat-row { margin-top: 18px; padding-top: 18px; }
+  .screen:has(.host-setup) .stat span { font-size: 1rem; }
+  .modal .btn, .modal .icon-button { min-height: 48px; }
+  .modal-body, .modal-body .help-text, .modal-body .rules-table, .modal-body .rules-table th { font-size: 1rem; }
+}
+@media (min-width: 960px) and (max-height: 820px) {
+  .screen:has(.host-layout) { padding-block: 14px 20px; }
+  .screen:has(.host-layout) > .round-tabs { margin-bottom: 5px; }
+  .screen:has(.host-layout) > .session-toolbar { margin-bottom: 10px; }
+  .host-table { padding: 20px; }
+  .host-stage { min-height: 183px; padding: 16px 0; gap: 25px; }
+  .host-turn { padding-bottom: 12px; }
+  .host-instruction h2 { font-size: 2.15rem; margin-bottom: 10px; }
+  .host-instruction .eyebrow, .host-instruction .panel-kicker { margin-bottom: 7px; }
+  .host-bottom { margin-top: 7px; }
+  .host-banner { margin-top: 12px; padding: 12px 16px; }
+  .host-sidebar-list { max-height: 276px; }
+  .phase-card { margin-top: 20px; padding: 30px; }
+  .phase-icon { width: 66px; height: 66px; margin-bottom: 18px; border-radius: 20px; }
+  .phase-icon svg { width: 34px; height: 34px; }
+  .phase-card h1 { font-size: 3.15rem; }
+  .phase-card p:not(.eyebrow):not(.panel-kicker) { font-size: 1.125rem; }
+}
+/* Portrait iPad: retain the roomy instruction and move the seating below. */
+@media (min-width: 768px) and (max-width: 959px) {
+  .host-layout { grid-template-columns: minmax(0,1fr); gap: 20px; }
+  .host-table { padding: 27px; }
+  .host-stage { grid-template-columns: 165px minmax(0,1fr); gap: 36px; min-height: 245px; }
+  .host-stage .dice { width: 145px; height: 145px; padding: 28px; }
+  .host-stage .pip { width: 17px; height: 17px; }
+  .host-instruction h2 { font-size: 2.6rem; }
+  .host-instruction p:not(.eyebrow):not(.panel-kicker) { font-size: 1.3rem; }
+  .host-controls .btn, .host-controls .btn.large { min-height: 64px; }
+  .seating-panel { padding: 24px; }
+  .host-sidebar-list { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; max-height: 190px; }
+  .seat-row { min-width: 0; }
+  .seat-row .avatar { display: none; }
+  .seating-panel .host-banner { margin-top: 17px; }
+  .screen:has(.host-setup) .setup-layout { grid-template-columns: minmax(0,1.15fr) minmax(0,.85fr); gap: 18px; }
+  .screen:has(.host-setup) .preview-stage { transform: scale(.7); }
+  .screen:has(.host-setup) .preview-caption h2 { font-size: 1.7rem; }
+  .screen:has(.host-setup) .preview-panel { padding: 20px; }
+  .screen:has(.host-setup) .field-row { grid-template-columns: 1fr; gap: 0; }
+}
+@media (max-width: 767px) {
+  .host-layout { grid-template-columns: minmax(0,1fr); gap: 18px; }
+  .host-table, .seating-panel { padding: 22px; }
+  .host-turn { padding-bottom: 16px; gap: 10px; }
+  .host-turn h2 { font-size: 1.25rem; }
+  .host-turn .status-pill { font-size: .875rem; padding: 6px 9px; }
+  .host-turn .avatar { width: 42px; height: 42px; }
+  .host-stage { grid-template-columns: 100px minmax(0,1fr); gap: 23px; min-height: 220px; padding: 23px 0; }
+  .host-stage .dice { width: 94px; height: 94px; padding: 19px; border-radius: 20px; box-shadow: 0 8px 0 #c7bca9,0 18px 32px rgba(0,0,0,.25),inset 0 2px 3px white; }
+  .host-stage .pip { width: 11px; height: 11px; }
+  .host-instruction h2 { font-size: 1.9rem; margin-bottom: 11px; }
+  .host-instruction p:not(.eyebrow):not(.panel-kicker) { font-size: 1.0625rem; line-height: 1.55; }
+  .host-instruction .eyebrow, .host-instruction .panel-kicker { font-size: .875rem; }
+  .host-controls .btn, .host-controls .btn.large { min-height: 60px; font-size: 1.0625rem; }
+  .host-bottom { flex-wrap: wrap; gap: 4px; }
+  .host-bottom .btn { min-width: 130px; font-size: .9375rem; }
+  .host-bottom .manual-dice { flex-basis: 100%; }
+  .host-bottom .manual-dice > summary { font-size: .9375rem; }
+  .host-sidebar-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; max-height: 250px; }
+  .seat-row { padding: 8px 6px; gap: 8px; font-size: .9375rem; }
+  .seat-row .avatar { display: none; }
+  .seat-row small { font-size: .875rem; }
+  .seat-number { width: 24px; min-width: 24px; height: 24px; font-size: .875rem; }
+  .seating-panel .host-banner { margin-top: 17px; }
+  .host-banner { padding: 15px; font-size: .9375rem; }
+  .host-banner .btn { width: 100%; }
+  .host-setup h1 { font-size: 2.8rem; }
+  .host-setup .hero-subtitle { font-size: 1rem; }
+  .phase-card { padding: 28px 22px; margin-top: 22px; }
+  .phase-icon { width: 66px; height: 66px; border-radius: 19px; }
+  .phase-icon svg { width: 33px; height: 33px; }
+  .phase-card h1 { font-size: 2.7rem; }
+  .phase-card h2 { font-size: 2.3rem; }
+  .phase-card p:not(.eyebrow):not(.panel-kicker) { font-size: 1.125rem; }
+  .phase-card .btn { width: 100%; }
+  .end-note { padding: 16px; font-size: 1rem; }
+}
+@media (max-width: 380px) {
+  .host-table { padding: 18px; }
+  .host-stage { grid-template-columns: 77px minmax(0,1fr); gap: 18px; }
+  .host-stage .dice { width: 72px; height: 72px; padding: 14px; border-radius: 16px; }
+  .host-stage .pip { width: 9px; height: 9px; }
+  .host-instruction h2 { font-size: 1.65rem; }
+  .host-instruction p:not(.eyebrow):not(.panel-kicker) { font-size: 1rem; }
+  .host-turn .turn-person { gap: 9px; }
+  .host-turn .status-pill { font-size: .75rem; padding: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .confetti-piece { display: none; }
+}
+@media print {
+  :root { color-scheme: light; }
+  body { background: white; color: #17243b; }
+  body::before, .nav-actions, .session-toolbar, .play-column, .btn, .icon-button, .toast, .modal-backdrop, .footer-note, .round-tabs, .history-panel, .results-actions, .storage-warning { display: none !important; }
+  .container { width: 100%; }
+  .screen { padding: 20px 0; }
+  .topbar { padding: 0 0 20px; min-height: auto; border-color: #bbb; }
+  .brand, .brand-title, h1, h2, h3, .gift-label, .player-heading h3 { color: #17243b; }
+  .summary-grid, .game-layout, .players-grid { display: block; }
+  .summary-card, .player-card { margin-bottom: 20px; break-inside: avoid; border: 1px solid #bbb; background: white; box-shadow: none; color: #17243b; }
+  .gift-tile { color: #17243b; background: #f4f4f4 !important; border-color: #ddd; }
+  .gift-number, .muted, .hero-subtitle, .player-meta small, .brand-subtitle { color: #555; }
+  .result-gifts strong { color: #17243b; }
+  .result-gifts small, .result-stats { color: #555; }
+  .result-gifts li, .result-stats > span { border-color: #ddd; }
+  .result-gifts .gift-mini-icon { color: #6d4c22; background: #f5f0e8; }
+  .player-count { color: #17243b; background: #eee; }
+  .results-hero { padding: 20px 0 0; }
+}
+
+</style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Naar het spel</a>
+  <header class="topbar container">
+    <div class="brand" aria-label="Familie de Bruin — Pakjesavond">
+      <span class="brand-mark" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18v5H3zM5 14h14v8H5zM12 9v13M12 9C2 9 5-1 9 4l3 5c10 0 7-10 3-5Z"/></svg></span>
+      <div><span class="brand-title">Familie de Bruin</span><span class="brand-subtitle">Samen is het pakjesavond</span></div>
+    </div>
+    <nav class="nav-actions" aria-label="Spelopties">
+      <button class="btn ghost compact" data-action="rules" title="Spelregels bekijken"><span aria-hidden="true">?</span><span class="nav-label">Spelregels</span></button>
+      <button class="icon-button" id="sound-button" data-action="sound" aria-label="Geluid aanzetten" title="Geluid aanzetten"></button>
+      <button class="icon-button" id="fullscreen-button" data-action="fullscreen" aria-label="Volledig scherm" title="Volledig scherm"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg></button>
+    </nav>
+  </header>
+  <main id="main" class="container screen" tabindex="-1"></main>
+  <div id="storage-warning" class="storage-warning" role="status" hidden>Automatisch bewaren lukt niet in deze browser. Download je spel via ‘Spel bewaren’ om de voortgang veilig te stellen.</div>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <div id="live-announcement" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+  <div id="modal-root"></div>
+  <input id="import-file" type="file" accept=".json,application/json" hidden>
+  <noscript><div class="container panel" style="margin-top:30px">Zet JavaScript aan in je browser om het Sinterklaasspel te spelen.</div></noscript>
+  <script type="module">
+const Game = (() => {
+/** Familie de Bruin — host-only Sinterklaas rules. Presents actions; gifts stay on the table. */
+const VERSION = 2;
+const PHASES = ['round1', 'intermission', 'round2', 'finished'];
+const RULES = {
+  1: [
+    { face: 1, kind: 'take', title: 'Een pakje voor jou', description: 'Kies een cadeau uit het midden. Het blijft nog even ingepakt.' },
+    { face: 2, kind: 'take_open', title: 'Pak én maak open', description: 'Kies een cadeau uit het midden en pak het uit.' },
+    { face: 3, kind: 'give_left', title: 'Naar links', description: 'Geef één van je cadeaus aan je linkerbuur. Heb je niets? Dan is je beurt voorbij.' },
+    { face: 4, kind: 'give_right', title: 'Naar rechts', description: 'Geef één van je cadeaus aan je rechterbuur. Heb je niets? Dan is je beurt voorbij.' },
+    { face: 5, kind: 'unwrap', title: 'Tijd om uit te pakken', description: 'Pak één van je eigen ingepakte cadeaus uit. Heb je geen dicht pakje? Dan is je beurt voorbij.' },
+    { face: 6, kind: 'take_open', title: 'Pak én maak open', description: 'Kies een cadeau uit het midden en pak het uit.' },
+  ],
+  2: [
+    { face: 1, kind: 'steal', title: 'Dat pakje wil ik!', description: 'Pak één cadeau af van iemand naar keuze. Heeft niemand anders iets? Dan is je beurt voorbij.' },
+    { face: 2, kind: 'give', title: 'Geven is ook gezellig', description: 'Geef één van je cadeaus aan iemand naar keuze. Heb je niets? Dan is je beurt voorbij.' },
+    { face: 3, kind: 'swap', title: 'Eerlijk oversteken', description: 'Ruil één van je cadeaus met één cadeau van een ander. Jij kiest beide. Kan er niet geruild worden? Dan is je beurt voorbij.' },
+    { face: 4, kind: 'pass_left', title: 'Alles in beweging', description: 'Iedereen kiest één eigen cadeau. Geef ze daarna tegelijk door naar links. Wie niets heeft, geeft niets door.' },
+    { face: 5, kind: 'swap_all', title: 'De grote wissel', description: 'Ruil al jouw cadeaus met alle cadeaus van iemand naar keuze. Dat mag ook als één van jullie niets heeft.' },
+    { face: 6, kind: 'swap_others', title: 'Jij bent de baas', description: 'Kies twee andere spelers en bepaal welke twee cadeaus zij ruilen. Hebben niet twee anderen een cadeau? Dan is je beurt voorbij.' },
+  ],
+};
+
+const clone = (value) => JSON.parse(JSON.stringify(value));
+const check = (condition, message) => { if (!condition) throw new Error(message); };
+const validTime = (time) => Number.isSafeInteger(time) && time >= 0 && time <= 8_640_000_000_000_000;
+const checkTime = (time) => check(validTime(time), 'De tijdinstelling klopt niet.');
+const getCurrentPlayer = (state) => state.players[state.currentPlayerIndex];
+const remainingMs = (state, now = Date.now()) => state.timer.running
+  ? Math.max(0, state.timer.deadline - now)
+  : Math.max(0, state.timer.remainingMs);
+
+function addHistory(state, text, now, kind = 'move', face = null, actorId = null) {
+  state.history.unshift({ id: `${now}-${state.turn}-${state.history.length}`, text, at: now, kind, face, actorId });
+  state.history = state.history.slice(0, 120);
+  state.updatedAt = now;
+}
+
+function checkpoint(state) {
+  const next = clone(state);
+  const snapshot = clone(state);
+  delete snapshot.undo;
+  next.undo = [...state.undo, snapshot].slice(-40);
+  return next;
+}
+
+/** playerNames: 2–20 unique display names. All gifts remain physical, outside this state. */
+function createGame({ playerNames, round2Minutes = 25, fairFinish = true }, now = Date.now()) {
+  checkTime(now);
+  check(Array.isArray(playerNames) && playerNames.length >= 2 && playerNames.length <= 20, 'Voeg 2 tot en met 20 spelers toe.');
+  const names = playerNames.map((name) => typeof name === 'string' ? name.trim() : '');
+  check(names.every((name) => name.length >= 1 && name.length <= 32), 'Geef elke speler een naam van maximaal 32 tekens.');
+  check(new Set(names.map((name) => name.toLocaleLowerCase('nl-NL'))).size === names.length, 'Gebruik voor elke speler een verschillende naam.');
+  check(Number.isInteger(round2Minutes) && round2Minutes >= 1 && round2Minutes <= 120, 'Kies een speeltijd van 1 tot en met 120 minuten.');
+  const state = {
+    version: VERSION,
+    id: `de-bruin-${now}`,
+    createdAt: now,
+    updatedAt: now,
+    phase: 'round1',
+    round: 1,
+    currentPlayerIndex: 0,
+    turn: 1,
+    players: names.map((name, index) => ({ id: `p${index + 1}`, name, colorIndex: index % 8 })),
+    settings: { round2Minutes, fairFinish: Boolean(fairFinish) },
+    timer: { deadline: null, remainingMs: round2Minutes * 60000, running: false, expired: false },
+    pending: null,
+    history: [],
+    undo: [],
+  };
+  addHistory(state, `Pakjesavond is begonnen. ${names.length} spelers, ieder met drie cadeaus op tafel.`, now, 'start');
+  return state;
+}
+
+/** Left is the next player in the seating order. Only the two-player rule-six skip is automatic. */
+function getAction(state, face) {
+  check(Number.isInteger(face) && face >= 1 && face <= 6, 'De dobbelsteen moet 1 tot en met 6 tonen.');
+  check(state.phase === 'round1' || state.phase === 'round2', 'In deze fase wordt niet gedobbeld.');
+  const action = { ...RULES[state.round][face - 1], actorId: getCurrentPlayer(state).id, impossible: false, reason: null };
+  if (action.kind === 'give_left' || action.kind === 'give_right') {
+    const offset = action.kind === 'give_left' ? 1 : -1;
+    const recipient = state.players[(state.currentPlayerIndex + offset + state.players.length) % state.players.length];
+    action.recipientId = recipient.id;
+    action.recipientName = recipient.name;
+  }
+  if (action.kind === 'swap_others' && state.players.length === 2) {
+    action.impossible = true;
+    action.reason = 'Jullie spelen met twee personen, dus er zijn geen twee andere spelers. Deze beurt gaat voorbij.';
+  }
+  return action;
+}
+
+function roll(state, face, now = Date.now()) {
+  checkTime(now);
+  check(!state.pending, 'Maak eerst de huidige opdracht af.');
+  check(state.phase === 'round1' || state.phase === 'round2', 'In deze fase wordt niet gedobbeld.');
+  const timed = tick(state, now);
+  if (timed.phase !== state.phase || timed.timer.expired) return timed;
+  check(timed.phase !== 'round2' || timed.timer.running, 'Hervat eerst de timer.');
+  const next = checkpoint(timed);
+  next.pending = getAction(next, face);
+  next.updatedAt = now;
+  return next;
+}
+
+function acknowledgeTurn(state, now) {
+  const action = state.pending;
+  const actor = getCurrentPlayer(state);
+  addHistory(state, action.impossible
+    ? `${actor.name} gooit ${action.face}: beurt voorbij. ${action.reason}`
+    : `${actor.name} gooit ${action.face}: ${action.title}. Opdracht afgehandeld aan tafel.`,
+  now, action.impossible ? 'skip' : 'move', action.face, actor.id);
+  state.pending = null;
+  state.currentPlayerIndex = (state.currentPlayerIndex + 1) % state.players.length;
+  state.turn += 1;
+}
+
+/** Acknowledge the physical action, including a skip when the family cannot execute it. */
+function completeTurn(state, now = Date.now()) {
+  checkTime(now);
+  check(state.pending && (state.phase === 'round1' || state.phase === 'round2'), 'Gooi eerst de dobbelsteen.');
+  const next = clone(tick(state, now));
+  acknowledgeTurn(next, now);
+  if (next.phase === 'round2' && next.timer.expired) finish(next, now);
+  return next;
+}
+
+/** The host confirms the physical middle pile is empty; a pending instruction is acknowledged too. */
+function finishRound1(state, now = Date.now()) {
+  checkTime(now);
+  check(state.phase === 'round1', 'De eerste ronde is niet actief.');
+  const next = checkpoint(state);
+  if (next.pending) acknowledgeTurn(next, now);
+  next.phase = 'intermission';
+  addHistory(next, 'De stapel in het midden is leeg. Pak alle overgebleven dichte cadeaus uit.', now, 'round');
+  return next;
+}
+
+function startRound2(state, now = Date.now()) {
+  checkTime(now);
+  check(state.phase === 'intermission', 'Rond eerst de eerste ronde af en pak de cadeaus uit.');
+  const next = checkpoint(state);
+  next.phase = 'round2';
+  next.round = 2;
+  next.timer = { deadline: now + state.settings.round2Minutes * 60000, remainingMs: state.settings.round2Minutes * 60000, running: true, expired: false };
+  addHistory(next, 'Ronde 2 begint. Tijd om cadeaus af te pakken en te ruilen!', now, 'round');
+  return next;
+}
+
+function pauseTimer(state, now = Date.now()) {
+  checkTime(now);
+  const timed = tick(state, now);
+  if (timed.phase !== 'round2' || !timed.timer.running) return timed;
+  const next = clone(timed);
+  next.timer.remainingMs = remainingMs(next, now);
+  next.timer.running = false;
+  next.timer.deadline = null;
+  addHistory(next, 'De timer is gepauzeerd.', now, 'timer');
+  return next;
+}
+
+function resumeTimer(state, now = Date.now()) {
+  checkTime(now);
+  check(state.phase === 'round2' && !state.timer.expired, 'Deze ronde is al afgelopen.');
+  if (state.timer.running) return state;
+  const next = clone(state);
+  next.timer.running = true;
+  next.timer.deadline = now + next.timer.remainingMs;
+  addHistory(next, 'De timer loopt weer.', now, 'timer');
+  return next;
+}
+
+function finish(state, now) {
+  state.timer = { deadline: null, remainingMs: 0, running: false, expired: true };
+  state.pending = null;
+  state.phase = 'finished';
+  addHistory(state, state.settings.fairFinish
+    ? 'De dobbelronde is afgelopen. Verdeel de extra cadeaus aan tafel totdat iedereen er drie heeft.'
+    : 'Het spel is afgelopen. Iedereen houdt de cadeaus die voor hem of haar liggen!', now, 'finish');
+}
+
+/** Expire against real time, even after a background tab/reload; an existing roll may finish. */
+function tick(state, now = Date.now()) {
+  checkTime(now);
+  if (state.phase !== 'round2' || !state.timer.running || now < state.timer.deadline) return state;
+  const next = clone(state);
+  next.timer = { deadline: null, remainingMs: 0, running: false, expired: true };
+  if (next.pending) addHistory(next, 'De tijd is om. Maak alleen de al gegooide opdracht nog af.', now, 'timer');
+  else finish(next, now);
+  return next;
+}
+
+/** Manual stop follows the same pending-action rule as natural expiry. */
+function finishRound2(state, now = Date.now()) {
+  checkTime(now);
+  check(state.phase === 'round2', 'Ronde 2 is niet actief.');
+  const next = checkpoint(state);
+  next.timer = { deadline: null, remainingMs: 0, running: false, expired: true };
+  if (next.pending) addHistory(next, 'Ronde 2 stopt na de huidige opdracht.', now, 'timer');
+  else finish(next, now);
+  return next;
+}
+
+/** Undo reverses game decisions without restoring time or losing a pause/resumed deadline. */
+function undoMove(state, now = Date.now()) {
+  checkTime(now);
+  if (!state.undo.length) return state;
+  const previous = clone(state.undo[state.undo.length - 1]);
+  previous.undo = clone(state.undo.slice(0, -1));
+  previous.updatedAt = now;
+  if (previous.phase === 'round2' && state.round === 2) {
+    previous.timer = clone(state.timer);
+    if (previous.timer.expired && !previous.pending) finish(previous, now);
+  }
+  return tick(previous, now);
+}
+
+function validateCore(state, withUndo) {
+  check(state && typeof state === 'object' && !Array.isArray(state), 'Dit is geen geldig spelbestand.');
+  check(state.version === VERSION, 'Dit spelbestand hoort bij een andere versie. Begin een nieuw spel met deze eenvoudige spelleider.');
+  check(PHASES.includes(state.phase), 'De spelfase in dit bestand klopt niet.');
+  check(state.round === 1 || state.round === 2, 'Het rondenummer klopt niet.');
+  check(['round1', 'intermission'].includes(state.phase) ? state.round === 1 : state.round === 2, 'De ronde en spelfase komen niet overeen.');
+  check(validTime(state.createdAt) && validTime(state.updatedAt), 'De opgeslagen tijd is ongeldig.');
+  check(typeof state.id === 'string' && state.id.length <= 100, 'Het spelnummer is ongeldig.');
+  check(Array.isArray(state.players) && state.players.length >= 2 && state.players.length <= 20, 'Het aantal opgeslagen spelers klopt niet.');
+  const names = new Set();
+  state.players.forEach((player, index) => {
+    check(player && player.id === `p${index + 1}`, 'Een speler heeft een ongeldig nummer.');
+    check(typeof player.name === 'string' && player.name.trim().length >= 1 && player.name.length <= 32, 'Een spelersnaam is ongeldig.');
+    const name = player.name.trim().toLocaleLowerCase('nl-NL');
+    check(!names.has(name), 'Spelersnamen moeten verschillend zijn.');
+    names.add(name);
+    check(Number.isInteger(player.colorIndex) && player.colorIndex >= 0 && player.colorIndex < 8, 'Een spelerskleur is ongeldig.');
+  });
+  check(Number.isInteger(state.currentPlayerIndex) && state.currentPlayerIndex >= 0 && state.currentPlayerIndex < state.players.length, 'De huidige speler klopt niet.');
+  check(Number.isSafeInteger(state.turn) && state.turn >= 1, 'Het beurtnummer klopt niet.');
+  check(state.settings && Number.isInteger(state.settings.round2Minutes) && state.settings.round2Minutes >= 1 && state.settings.round2Minutes <= 120 && typeof state.settings.fairFinish === 'boolean', 'De spelinstellingen zijn ongeldig.');
+  const timer = state.timer;
+  check(timer && typeof timer.running === 'boolean' && typeof timer.expired === 'boolean' && Number.isFinite(timer.remainingMs) && timer.remainingMs >= 0 && timer.remainingMs <= 120 * 60000, 'De opgeslagen timer is ongeldig.');
+  check(timer.deadline === null || validTime(timer.deadline), 'Het eindtijdstip is ongeldig.');
+  check(timer.running ? state.phase === 'round2' && timer.deadline !== null && !timer.expired : timer.deadline === null, 'De timerstatus klopt niet.');
+  check(!timer.expired || timer.remainingMs === 0, 'De afgelopen timer bevat resterende tijd.');
+  if (['round1', 'intermission'].includes(state.phase)) check(!timer.expired && !timer.running, 'Ronde 1 heeft geen actieve timer.');
+  if (state.phase === 'round2') check(timer.expired ? state.pending !== null : timer.remainingMs > 0, 'De status van de tweede ronde en de timer komen niet overeen.');
+  if (state.phase === 'finished') check(timer.expired && !timer.running, 'De timer moet gestopt zijn na de tweede ronde.');
+  if (state.pending !== null) {
+    check(state.phase === 'round1' || state.phase === 'round2', 'Een opdracht staat in de verkeerde spelfase.');
+    const expected = getAction(state, state.pending.face);
+    check(state.pending.kind === expected.kind && state.pending.actorId === expected.actorId && state.pending.impossible === expected.impossible && state.pending.reason === expected.reason, 'De opgeslagen dobbelopdracht klopt niet.');
+  }
+  check(Array.isArray(state.history) && state.history.length <= 120, 'Het spelverloop is te groot of ongeldig.');
+  state.history.forEach((item) => check(item && typeof item.id === 'string' && item.id.length <= 100 && typeof item.text === 'string' && item.text.length <= 1000 && validTime(item.at) && typeof item.kind === 'string' && item.kind.length <= 40, 'Een regel in het spelverloop is ongeldig.'));
+  check(!Object.hasOwn(state, 'gifts') && !Object.hasOwn(state, 'redistribution'), 'Dit bestand bevat een oude digitale cadeauverdeling. Begin een nieuw spel.');
+  if (withUndo) {
+    check(Array.isArray(state.undo) && state.undo.length <= 40, 'De geschiedenis voor ongedaan maken is ongeldig.');
+    state.undo.forEach((snapshot) => { check(snapshot.undo === undefined, 'Het spelbestand bevat geneste geschiedenis.'); validateCore(snapshot, false); });
+  }
+  return true;
+}
+
+function validateState(state) { return validateCore(state, true); }
+
+function serializeGame(state) {
+  validateState(state);
+  return JSON.stringify(state);
+}
+
+function deserializeGame(text, now = Date.now()) {
+  check(typeof text === 'string' && text.length <= 4_000_000, 'Dit spelbestand is te groot of niet leesbaar.');
+  let state;
+  try { state = JSON.parse(text); } catch { throw new Error('Dit is geen leesbaar spelbestand. Kies een opgeslagen .json-bestand.'); }
+  validateState(state);
+  if (state.pending) state.pending = getAction(state, state.pending.face);
+  state.undo.forEach((snapshot) => { if (snapshot.pending) snapshot.pending = getAction(snapshot, snapshot.pending.face); });
+  return tick(state, now);
+}
+
+return Object.freeze({ VERSION, PHASES, RULES, getCurrentPlayer, remainingMs, createGame, getAction, roll, completeTurn, finishRound1, startRound2, pauseTimer, resumeTimer, tick, finishRound2, undoMove, validateState, serializeGame, deserializeGame });
+})();
+
+
+const STORAGE_KEY = 'de-bruin-pakjesavond-spelleider-v2';
+const PREF_KEY = 'de-bruin-pakjesavond-voorkeuren-v2';
+const COLORS = ['#b65563','#518a90','#9170ac','#b48b43','#5c82b6','#7b986b','#a16e51','#6a70ac'];
+const $ = (selector) => document.querySelector(selector);
+const main = $('#main');
+const esc = (value) => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const icon = {
+ gift:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h18v5H3zM5 14h14v8H5zM12 9v13M12 9C2 9 5-1 9 4l3 5c10 0 7-10 3-5Z"/></svg>',
+ die:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1"/><circle cx="16" cy="16" r="1"/><circle cx="12" cy="12" r="1"/></svg>',
+ close:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>',
+ sound:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4 5 8H2v8h3l6 4ZM15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14"/></svg>',
+ muted:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M11 4 5 8H2v8h3l6 4ZM16 9l6 6m0-6-6 6"/></svg>',
+ check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>'
+};
+const avatar = (name,index=0) => `<span class="avatar" style="background:${COLORS[index%COLORS.length]}" aria-hidden="true">${esc(name.trim().split(/\s+/).slice(0,2).map(part=>[...part][0]).join('').toLocaleUpperCase('nl-NL'))}</span>`;
+let state = null;
+let prefs = { sound:true, hideTimer:true, playerNames:['Sebastiaan'], round2Minutes:25, fairFinish:true };
+let busy=false, storageOK=true, toastTimeout, audioContext, modalPreviousFocus, modalSubmit=null, wakeLock=null;
+
+try {
+ const savedPrefs=JSON.parse(localStorage.getItem(PREF_KEY)||'null');
+ if(savedPrefs&&typeof savedPrefs==='object'){
+  for(const key of ['sound','hideTimer','fairFinish'])if(typeof savedPrefs[key]==='boolean')prefs[key]=savedPrefs[key];
+  if(Array.isArray(savedPrefs.playerNames)&&savedPrefs.playerNames.length<=20&&savedPrefs.playerNames.every(n=>typeof n==='string'&&n.trim()&&n.length<=32))prefs.playerNames=savedPrefs.playerNames;
+  if(Number.isInteger(savedPrefs.round2Minutes)&&savedPrefs.round2Minutes>=1&&savedPrefs.round2Minutes<=120)prefs.round2Minutes=savedPrefs.round2Minutes;
+ }
+ const saved=localStorage.getItem(STORAGE_KEY);
+ if(saved)state=Game.tick(Game.deserializeGame(saved),Date.now());
+}catch(error){storageOK=false;console.warn('Bewaard spel kon niet worden geladen:',error.message);}
+
+function savePrefs(){try{localStorage.setItem(PREF_KEY,JSON.stringify(prefs));}catch{storageOK=false;}$('#storage-warning').hidden=storageOK;}
+function persist(){try{if(state)localStorage.setItem(STORAGE_KEY,Game.serializeGame(state));else localStorage.removeItem(STORAGE_KEY);storageOK=true;}catch{storageOK=false;}savePrefs();}
+function setState(next,{announce=true}={}){
+ const previousPhase=state?.phase;state=next;persist();render();
+ if(announce&&state)$('#live-announcement').textContent=state.pending?`${Game.getCurrentPlayer(state).name} gooit ${state.pending.face}. ${state.pending.description}`:state.history[0]?.text||'';
+ if(previousPhase==='round2'&&state&&state.phase!=='round2')playSound('finish');
+ if(previousPhase&&previousPhase!==state?.phase)window.scrollTo({top:0,behavior:'instant'});
+ keepAwake();
+}
+function toast(message){clearTimeout(toastTimeout);$('#toast').textContent=message;$('#toast').hidden=false;toastTimeout=setTimeout(()=>{$('#toast').hidden=true;},4500);}
+function report(error){toast(error?.message||'Dat ging niet goed. Probeer het nog een keer.');}
+function unlockAudio(){if(!prefs.sound)return;try{audioContext||=new(window.AudioContext||window.webkitAudioContext)();audioContext.resume();}catch{}}
+function playSound(kind='roll'){
+ if(!prefs.sound)return;unlockAudio();if(!audioContext)return;
+ try{const notes=kind==='finish'?[523,659,784,1047]:kind==='done'?[523,784]:[220,330,440];notes.forEach((f,i)=>{const o=audioContext.createOscillator(),g=audioContext.createGain(),at=audioContext.currentTime+i*.12;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(.055,at+.015);g.gain.exponentialRampToValueAtTime(.001,at+.22);o.connect(g);g.connect(audioContext.destination);o.start(at);o.stop(at+.24);});}catch{}
+}
+async function keepAwake(){if(!('wakeLock'in navigator)||document.hidden)return;try{if(state&&state.phase!=='finished'&&!wakeLock){wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>{wakeLock=null;});}else if((!state||state.phase==='finished')&&wakeLock)await wakeLock.release();}catch{}}
+function updateHeader(){const button=$('#sound-button');button.innerHTML=prefs.sound?icon.sound:icon.muted;button.title=button.ariaLabel=prefs.sound?'Geluid uitzetten':'Geluid aanzetten';button.setAttribute('aria-pressed',String(prefs.sound));$('#fullscreen-button').hidden=!document.documentElement.requestFullscreen;}
+function render(){updateHeader();$('#storage-warning').hidden=storageOK;main.classList.toggle('host-playing',Boolean(state));main.innerHTML=!state?setupScreen():state.phase==='intermission'?intermissionScreen():state.phase==='finished'?finishedScreen():playScreen();updateTimer();}
+
+function setupScreen(){
+ const count=prefs.playerNames.length;
+ return `<section class="hero host-setup"><p class="eyebrow">Het Sinterklaasspel voor onze familie</p><h1>Pakjesavond bij <em>de Bruin.</em></h1><p class="hero-subtitle">De cadeaus op tafel. De iPad in het midden. Spelen maar.</p></section>
+ <div class="setup-layout"><section class="panel setup-panel" aria-labelledby="setup-title"><div class="section-heading"><h2 id="setup-title">Wie schuiven er aan?</h2><span>${count} ${count===1?'speler':'spelers'}</span></div>
+ <form id="player-form"><label class="form-label" for="player-name">Naam van een familielid</label><div class="input-with-button"><input id="player-name" name="name" placeholder="Bijvoorbeeld: Sanne" maxlength="400" autocomplete="off" autocapitalize="words" enterkeyhint="done" required><button class="btn secondary" type="submit" ${count>=20?'disabled':''}>Toevoegen</button></div></form><p class="help-text">Voeg namen toe met de klok mee. Meerdere tegelijk? Gebruik komma’s.</p><div class="player-chips">${prefs.playerNames.map((name,index)=>`<span class="player-chip">${avatar(name,index)}<span>${esc(name)}</span><button class="icon-button" data-action="remove-player" data-index="${index}" aria-label="${esc(name)} verwijderen">${icon.close}</button></span>`).join('')}</div>
+ <hr class="divider"><div class="field"><label for="round-minutes">Hoe lang willen jullie ruilen?</label><select id="round-minutes">${[10,15,20,25,30,40,45,60,prefs.round2Minutes].filter((n,i,a)=>a.indexOf(n)===i).sort((a,b)=>a-b).map(n=>`<option value="${n}" ${prefs.round2Minutes===n?'selected':''}>${n} minuten</option>`).join('')}</select></div>
+ <label class="checkbox-field"><input id="hide-timer" type="checkbox" ${prefs.hideTimer?'checked':''}><span>Houd het einde spannend<small>De resterende tijd blijft verborgen.</small></span></label><label class="checkbox-field"><input id="fair-finish" type="checkbox" ${prefs.fairFinish?'checked':''}><span>Iedereen eindigt met 3 cadeaus<small>Na afloop delen jullie de extra cadeaus eerlijk.</small></span></label>
+ <button class="btn primary large full-width" data-action="start" ${count<2?'disabled':''}>${icon.die} Pakjesavond starten</button><p class="help-text text-center">${count<2?'Voeg nog minstens één speler toe.':'De eerste naam begint. Veel plezier!'}</p></section>
+ <aside class="panel preview-panel"><span class="status-pill">Iedereen brengt 3 cadeaus mee</span><div class="preview-stage" aria-hidden="true"><div class="preview-gift"></div><div class="preview-gift"></div><div class="preview-gift"></div></div><div class="preview-caption"><h2>Gooi. Ruil.<br>En gun elkaar niets.</h2><p class="muted">Eerst verdelen en uitpakken. Daarna begint de strijd om de leukste cadeaus.</p></div><div class="table-note"><strong>Zo simpel is het.</strong><p>Tik om te gooien. Voer de opdracht uit op tafel. Tik op ‘Volgende speler’.</p></div><div class="stat-row"><div class="stat"><strong>2</strong><span>rondes</span></div><div class="stat"><strong>3</strong><span>cadeaus p.p.</span></div><div class="stat"><strong>1</strong><span>iPad op tafel</span></div></div></aside></div><div class="setup-bottom"><p class="footer-note">Je spel wordt automatisch op deze iPad bewaard.</p><button class="btn ghost" data-action="import">Bewaard spel openen</button></div>`;
+}
+function steps(){const i=state.phase==='round1'?0:state.phase==='intermission'?1:state.phase==='round2'?2:3;return `<nav class="round-tabs" aria-label="Voortgang"><span class="round-step ${i===0?'active':i>0?'complete':''}">Ronde 1 · Verdelen</span><span class="round-step ${i===1?'active':i>1?'complete':''}">Uitpakken</span><span class="round-step ${i===2?'active':i>2?'complete':''}">Ronde 2 · Ruilen</span><span class="round-step ${i===3?'active':''}">De buit</span></nav>`;}
+function diceMarkup(face=1){return `<div class="dice ${busy?'rolling':''}" role="img" aria-label="${busy?'De dobbelsteen rolt':'Dobbelsteen: '+face}"><div class="dice-face" data-value="${face}">${Array.from({length:9},()=>'<span class="pip"></span>').join('')}</div></div>`;}
+function seating(){const current=Game.getCurrentPlayer(state);return `<aside class="panel seating-panel"><div class="section-heading"><h2>Rond de tafel</h2><span>${state.players.length}</span></div><ol class="host-sidebar-list">${state.players.map((p,index)=>`<li class="seat-row ${p.id===current.id?'is-current':''}">${avatar(p.name,p.colorIndex)}<span>${esc(p.name)}${p.id===current.id?'<small>Nu aan de beurt</small>':''}</span><span class="seat-number">${index+1}</span></li>`).join('')}</ol>${state.phase==='round2'?timerMarkup():'<p class="help-text">De volgorde loopt met de klok mee.</p>'}<button class="btn ghost full-width" data-action="menu">Spelopties</button></aside>`;}
+function timerMarkup(){return `<div class="timer-card"><div class="timer-row"><div class="timer-pill ${state.timer.running?'':'paused'}"><span class="timer-label">${state.timer.expired?'Tijd is om':state.timer.running?'Ruiltijd':'Even pauze'}</span><strong id="timer-display" aria-live="off"></strong></div><div class="inline-actions"><button class="btn ghost compact" data-action="hide-time" aria-label="${prefs.hideTimer?'Resterende tijd tonen':'Resterende tijd verbergen'}">${prefs.hideTimer?'Toon tijd':'Verberg tijd'}</button><button class="btn secondary compact" data-action="pause" ${state.timer.expired?'disabled':''}>${state.timer.running?'Pauzeren':'Hervatten'}</button></div></div>${state.timer.expired&&state.pending?'<p class="help-text">Dit is de laatste opdracht. Maak hem nog even af.</p>':''}</div>`;}
+function playScreen(){
+ const p=Game.getCurrentPlayer(state),action=state.pending,paused=state.phase==='round2'&&!state.timer.running&&!state.timer.expired,face=action?.face||state.history.find(item=>item.face)?.face||1;
+ let description=action?.description||'Tik op de dobbelsteenknop en laat het lot beslissen.';
+ if(action?.recipientName)description=`Geef één van je cadeaus aan ${action.recipientName}, je ${action.kind==='give_left'?'linkerbuur':'rechterbuur'}.`;
+ if(action?.impossible)description=action.reason;
+ if(paused&&!action)description='Tijd voor een pepernoot. Hervat als iedereen er weer is.';
+ return `${steps()}<div class="host-layout"><section class="panel host-table"><div class="host-turn"><div class="turn-person">${avatar(p.name,p.colorIndex)}<div><p class="panel-kicker">${action?'Deze opdracht is voor':'Aan de beurt'}</p><h2>${esc(p.name)}</h2></div></div><span class="status-pill">Beurt ${state.turn}</span></div>
+ <div class="host-stage"><div class="host-die">${diceMarkup(face)}${action?`<span class="dice-caption">Je gooide ${face}</span>`:''}</div><div class="host-instruction"><p class="eyebrow">${busy?'Daar gaat-ie…':action?'Worp '+face:paused?'Even pauze':'Jouw moment'}</p><h2>${busy?'De spanning stijgt…':action?esc(action.title):paused?'Pak iets lekkers.':'Wat wordt jouw worp?'}</h2><p>${busy?'':esc(description)}</p>${action&&['give_left','give_right','unwrap','give','swap'].includes(action.kind)?'<p class="host-hint">Kun je deze opdracht niet uitvoeren? Dan is je beurt voorbij.</p>':''}</div></div>
+ <div class="host-controls">${action?`<button id="next-button" class="btn primary large full-width" data-action="next" ${busy?'disabled':''}>${icon.check} ${state.timer.expired?'Laatste opdracht afgerond':'Volgende speler'}</button>`:`<button id="roll-button" class="btn primary large full-width" data-action="roll" ${busy||paused?'disabled':''}>${icon.die} Gooi de dobbelsteen</button>`}<p class="help-text text-center">${action?'Voer de opdracht eerst uit met de cadeaus op tafel.':'De cadeaus blijven op tafel. De dobbelsteen doet de rest.'}</p></div>
+ <div class="host-bottom"><button class="btn ghost compact" data-action="undo" ${!state.undo.length||busy?'disabled':''}>Ongedaan maken</button><button class="btn ghost compact" data-action="manual" ${action||busy||paused?'disabled':''}>Echte dobbelsteen</button></div>${state.phase==='round1'?'<div class="host-banner"><span>Alle cadeaus uit het midden verdeeld?</span><button class="btn secondary" data-action="end-round1">Alles verdeeld</button></div>':''}</section>${seating()}</div>`;
+}
+function intermissionScreen(){return `${steps()}<section class="panel phase-card"><div class="phase-icon">${icon.gift}</div><p class="eyebrow">Ronde 1 is klaar</p><h1>Alles mag <em>open.</em></h1><p>Pak de laatste dichte cadeaus uit.<br>Bekijk de buit — en bedenk welk cadeau jij straks wilt hebben.</p><div class="end-note"><strong>Vanaf nu is geen cadeau veilig.</strong><span>Jullie krijgen ${state.settings.round2Minutes} minuten om te stelen, weg te geven en te ruilen.</span></div><button class="btn primary large" data-action="start-round2">${icon.die} Start het ruilen</button><p class="help-text">De timer start pas wanneer iedereen klaar is.</p><button class="btn ghost" data-action="undo">Terug naar ronde 1</button></section>`;}
+function finishedScreen(){return `${steps()}<section class="panel phase-card finished-card"><div class="phase-icon">${icon.gift}</div><p class="eyebrow">Familie de Bruin · Pakjesavond</p><h1>De buit is <em>binnen.</em></h1><p>De tijd is om! Wat voor je ligt, is van jou.<br>Hopelijk precies dat cadeau waar je op hoopte.</p>${state.settings.fairFinish?'<div class="end-note"><strong>Nog even eerlijk delen: 3 cadeaus per persoon.</strong><span>Heb je er meer? Kies zelf welke extra cadeaus terug in het midden gaan. Wie minder heeft, kiest om de beurt tot iedereen er drie heeft.</span></div>':''}<p class="finish-wish">Fijne pakjesavond, familie!</p><div class="inline-actions centered"><button class="btn primary large" data-action="new-game">Nog een potje</button><button class="btn secondary" data-action="history">Terugblik</button></div><button class="btn ghost" data-action="menu">Spelopties</button></section>`;}
+function updateTimer(){const e=$('#timer-display');if(!e||!state)return;const s=Math.ceil(Game.remainingMs(state,Date.now())/1000);e.textContent=state.timer.expired?'Laatste worp':prefs.hideTimer?'Nog even spannend…':`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;}
+function randomFace(){if(window.crypto?.getRandomValues){const n=new Uint32Array(1);do{window.crypto.getRandomValues(n);}while(n[0]>=4294967292);return n[0]%6+1;}return Math.floor(Math.random()*6)+1;}
+function doRoll(face=null){
+ if(busy||!state||state.pending||!['round1','round2'].includes(state.phase))return;unlockAudio();const value=face||randomFace(),next=Game.roll(state,value,Date.now());if(!next.pending){setState(next);return;}
+ busy=face===null&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches;setState(next);playSound('roll');if(!busy)return;
+ let ticks=0;const animation=setInterval(()=>{const die=$('.dice-face');if(die)die.dataset.value=String((value+ticks++)%6+1);},80);
+ setTimeout(()=>{clearInterval(animation);busy=false;render();if(state?.pending&&state.id===next.id&&state.turn===next.turn)$('#live-announcement').textContent=`${Game.getCurrentPlayer(state).name} gooit ${value}. ${state.pending.description}`;},560);
+}
+function addPlayers(form){const names=form.elements.name.value.split(/[,;\n]+/).map(n=>n.trim()).filter(Boolean);if(!names.length)return;const all=[...prefs.playerNames,...names];if(all.length>20)throw new Error('Er kunnen maximaal 20 spelers meedoen.');if(names.some(n=>n.length>32))throw new Error('Gebruik namen van maximaal 32 tekens.');if(new Set(all.map(n=>n.toLocaleLowerCase('nl-NL'))).size!==all.length)throw new Error('Die naam doet al mee. Voeg eventueel een initiaal toe.');prefs.playerNames=all;savePrefs();render();$('#player-name')?.focus();}
+
+function closeModal(){ $('#modal-root').innerHTML='';document.body.classList.remove('modal-open');main.inert=false;$('.topbar').inert=false;modalSubmit=null;modalPreviousFocus?.focus?.(); }
+function openModal(title,body,footer='',onSubmit=null){
+ modalPreviousFocus=document.activeElement;modalSubmit=onSubmit;$('#modal-root').innerHTML=`<div class="modal-backdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-header"><h2 id="modal-title">${title}</h2><button class="icon-button" data-action="close-modal" aria-label="Venster sluiten">${icon.close}</button></div><div class="modal-body">${body}</div>${footer?`<div class="modal-footer">${footer}</div>`:''}</section></div>`;document.body.classList.add('modal-open');main.inert=true;$('.topbar').inert=true;requestAnimationFrame(()=>{const target=$('.modal input')||$('.modal button');target?.focus();});
+}
+function rulesModal(){openModal('Onze spelregels',`<p><strong>Iedereen brengt 3 ingepakte cadeaus mee.</strong> Leg ze in het midden en zet de iPad op tafel. Voeg de namen met de klok mee toe. ‘Links’ is de volgende naam in die volgorde.</p>${[1,2].map(r=>`<h3>Ronde ${r} · ${r===1?'Verdelen en uitpakken':'Afpakken en ruilen'}</h3><table class="rules-table"><thead><tr><th>Worp</th><th>Opdracht</th></tr></thead><tbody>${Game.RULES[r].map(rule=>`<tr><td><strong>${rule.face}</strong></td><td>${esc(rule.description)}</td></tr>`).join('')}</tbody></table>`).join('')}<h3>Zo loopt het spel</h3><p>Tik op ‘Volgende speler’ als de opdracht op tafel is uitgevoerd. Is de stapel leeg? Tik op ‘Alles verdeeld’. Pak dan alle dichte cadeaus uit en start samen ronde 2.</p><p>Als de timer afgaat, maak je alleen de al gegooide opdracht nog af. Daarna houdt iedereen zijn cadeaus. Met ‘iedereen 3 cadeaus’ verdelen jullie het overschot op tafel.</p><h3>Onze afspraken</h3><ul><li>Ruilen en afpakken mag je niet weigeren.</li><li>Kun je de opdracht niet uitvoeren? Je beurt gaat voorbij.</li><li>Bij een volledige wissel mag iemand ook nul cadeaus hebben.</li><li>Bij tegelijk doorgeven kiest iedereen eerst één cadeau.</li><li>Met twee spelers sla je ‘twee anderen ruilen’ over.</li></ul>`,`<button class="btn primary" data-action="close-modal">Duidelijk, spelen maar</button>`);}
+function historyModal(){openModal('Wat gebeurde er?',`<ol class="history-list">${state.history.map(item=>`<li class="history-item"><time>${new Intl.DateTimeFormat('nl-NL',{hour:'2-digit',minute:'2-digit'}).format(item.at)}</time><span>${esc(item.text)}</span></li>`).join('')}</ol>`);}
+function exportGame(){if(!state)return;const blob=new Blob([Game.serializeGame(state)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='familie-de-bruin-spel.json';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);toast('Het spelbestand wordt bewaard. Hiermee kun je later verder.');}
+function menuModal(){openModal('Even regelen',`<div class="menu-options"><button class="btn secondary" data-action="history">Terugblik op het spel</button><button class="btn secondary" data-action="export">Spel bewaren als bestand</button><button class="btn secondary" data-action="import">Bewaard spel openen</button>${state.phase==='round2'?'<button class="btn secondary" data-action="finish-early">Ronde nu afronden</button>':''}<button class="btn ghost" data-action="new-game">Nieuw spel beginnen</button></div><p class="help-text">Je voortgang wordt automatisch op deze iPad bewaard. Pauzeer de timer als jullie een onderbreking nemen; hij loopt door wanneer je de pagina sluit.</p>`);}
+function confirmNew(){openModal('Een nieuw potje?','<p>Hiermee vervang je het huidige spel. De namen en spelinstellingen blijven klaarstaan.</p><button class="btn secondary" data-action="export">Eerst het huidige spel bewaren</button>',`<button class="btn secondary" data-action="close-modal">Annuleren</button><button class="btn danger" data-action="modal-submit">Nieuw spel</button>`,()=>{prefs.playerNames=state.players.map(p=>p.name);Object.assign(prefs,state.settings);closeModal();setState(null);});}
+
+document.addEventListener('click',async event=>{
+ const button=event.target.closest('[data-action]');if(!button||button.disabled)return;
+ try{switch(button.dataset.action){
+  case 'rules':rulesModal();break;
+  case 'sound':prefs.sound=!prefs.sound;savePrefs();updateHeader();if(prefs.sound)playSound('done');break;
+  case 'fullscreen':if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();break;
+  case 'remove-player':prefs.playerNames.splice(Number(button.dataset.index),1);savePrefs();render();break;
+  case 'start':unlockAudio();setState(Game.createGame({playerNames:prefs.playerNames,round2Minutes:prefs.round2Minutes,fairFinish:prefs.fairFinish}));window.scrollTo({top:0,behavior:'instant'});break;
+  case 'roll':doRoll();break;
+  case 'next':setState(Game.completeTurn(state,Date.now()));break;
+  case 'undo':setState(Game.undoMove(state,Date.now()));toast('Laatste handeling teruggezet. Draai de opdracht op tafel zo nodig ook terug.');break;
+  case 'manual':openModal('Wat heb je gegooid?','<p>Gooi de echte dobbelsteen en tik het aantal ogen aan.</p><div class="manual-faces large-faces">'+[1,2,3,4,5,6].map(n=>`<button class="btn secondary" data-action="manual-roll" data-face="${n}" aria-label="Ik gooide ${n}">${n}</button>`).join('')+'</div>');break;
+  case 'manual-roll':closeModal();doRoll(Number(button.dataset.face));break;
+  case 'end-round1':openModal('Is het midden leeg?','<p>Als alle cadeaus verdeeld zijn, gaan jullie de laatste pakjes uitpakken.</p>',`<button class="btn secondary" data-action="close-modal">Nog even dobbelen</button><button class="btn primary" data-action="modal-submit">Ja, alles is verdeeld</button>`,()=>{closeModal();setState(Game.finishRound1(state,Date.now()));});break;
+  case 'start-round2':unlockAudio();setState(Game.startRound2(state,Date.now()));playSound('done');break;
+  case 'pause':setState(state.timer.running?Game.pauseTimer(state,Date.now()):Game.resumeTimer(state,Date.now()),{announce:false});break;
+  case 'hide-time':prefs.hideTimer=!prefs.hideTimer;savePrefs();render();break;
+  case 'close-modal':closeModal();break;
+  case 'modal-submit':modalSubmit?.();break;
+  case 'menu':menuModal();break;
+  case 'history':historyModal();break;
+  case 'new-game':confirmNew();break;
+  case 'export':exportGame();break;
+  case 'import':$('#import-file').value='';$('#import-file').click();break;
+  case 'finish-early':openModal('Ronde nu afronden?',`<p>Hiermee stop je de ruiltijd. ${state.pending?'De huidige opdracht wordt nog afgemaakt.':'Daarna houden jullie de buit op tafel.'}</p>`,`<button class="btn secondary" data-action="close-modal">Verder spelen</button><button class="btn primary" data-action="modal-submit">Ronde afronden</button>`,()=>{closeModal();if(state?.phase==='round2')setState(Game.finishRound2(state,Date.now()));});break;
+ }}catch(error){report(error);}
+});
+document.addEventListener('submit',event=>{if(event.target.id==='player-form'){event.preventDefault();try{addPlayers(event.target);}catch(error){report(error);}}});
+document.addEventListener('change',event=>{const input=event.target;if(input.id==='round-minutes')prefs.round2Minutes=Number(input.value);else if(input.id==='fair-finish')prefs.fairFinish=input.checked;else if(input.id==='hide-timer')prefs.hideTimer=input.checked;else return;savePrefs();});
+$('#import-file').addEventListener('change',async event=>{const file=event.target.files[0];if(!file)return;try{if(file.size>2*1024*1024)throw new Error('Kies een spelbestand van maximaal 2 MB.');const imported=Game.deserializeGame(await file.text());openModal('Bewaard spel openen?',`<p>Een spel met ${imported.players.length} spelers. ${state?'Dit vervangt het huidige spel op deze iPad.':''}</p><p class="help-text">Een lopende timer telt verder vanaf het moment waarop het spel is bewaard.</p>`,`<button class="btn secondary" data-action="close-modal">Annuleren</button><button class="btn primary" data-action="modal-submit">Dit spel openen</button>`,()=>{closeModal();setState(Game.tick(imported,Date.now()));});}catch(error){report(error);}});
+document.addEventListener('keydown',event=>{
+ const modal=$('.modal');if(modal){if(event.key==='Escape'){event.preventDefault();closeModal();return;}if(event.key==='Tab'){const controls=[...modal.querySelectorAll('button:not(:disabled),input,select,a[href]')].filter(e=>e.offsetParent!==null),first=controls[0],last=controls.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}}return;}
+ if(event.code==='Space'&&!event.repeat&&!['INPUT','SELECT','TEXTAREA','BUTTON','SUMMARY','A'].includes(document.activeElement.tagName)&&state&&!state.pending&&!busy&&['round1','round2'].includes(state.phase)){event.preventDefault();try{doRoll();}catch(error){report(error);}}
+});
+setInterval(()=>{if(!state||state.phase!=='round2')return;try{const next=Game.tick(state,Date.now());if(next.phase!==state.phase||next.timer.expired!==state.timer.expired){setState(next,{announce:false});if(next.timer.expired&&next.pending)playSound('finish');}else updateTimer();}catch(error){report(error);}},500);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(state){const next=Game.tick(state,Date.now());if(next.phase!==state.phase||next.timer.expired!==state.timer.expired)setState(next);}keepAwake();}});
+window.addEventListener('storage',event=>{if(event.key!==STORAGE_KEY||busy)return;try{const next=event.newValue?Game.tick(Game.deserializeGame(event.newValue),Date.now()):null;if(next?.updatedAt!==state?.updatedAt||(!next&&state)){state=next;if($('.modal'))closeModal();render();toast('De stand is bijgewerkt vanuit een ander tabblad.');}}catch{}});
+render();if(state)persist();
+
+</script>
+</body>
+</html>
