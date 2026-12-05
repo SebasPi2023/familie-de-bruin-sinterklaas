@@ -951,24 +951,24 @@ body {
   <script type="module">
 const Game = (() => {
 /** Familie de Bruin — host-only Sinterklaas rules. Presents actions; gifts stay on the table. */
-const VERSION = 2;
+const VERSION = 3;
 const PHASES = ['round1', 'intermission', 'round2', 'finished'];
 const RULES = {
   1: [
-    { face: 1, kind: 'take', title: 'Een pakje voor jou', description: 'Kies een cadeau uit het midden. Het blijft nog even ingepakt.' },
-    { face: 2, kind: 'take_open', title: 'Pak én maak open', description: 'Kies een cadeau uit het midden en pak het uit.' },
-    { face: 3, kind: 'give_left', title: 'Naar links', description: 'Geef één van je cadeaus aan je linkerbuur. Heb je niets? Dan is je beurt voorbij.' },
-    { face: 4, kind: 'give_right', title: 'Naar rechts', description: 'Geef één van je cadeaus aan je rechterbuur. Heb je niets? Dan is je beurt voorbij.' },
-    { face: 5, kind: 'unwrap', title: 'Tijd om uit te pakken', description: 'Pak één van je eigen ingepakte cadeaus uit. Heb je geen dicht pakje? Dan is je beurt voorbij.' },
-    { face: 6, kind: 'take_open', title: 'Pak én maak open', description: 'Kies een cadeau uit het midden en pak het uit.' },
+    { face: 1, kind: 'take', title: 'Een pakje voor jou', description: 'Kies een cadeau uit het midden. Pak het nog niet uit.' },
+    { face: 2, kind: 'pass_left', title: 'Iedereen naar links!', description: 'Iedereen kiest één eigen cadeau en geeft dit tegelijkertijd aan de persoon links van zich. Wie niets heeft, geeft niets door.' },
+    { face: 3, kind: 'steal', title: 'Dat pakje wil ik!', description: 'Pak een cadeau naar keuze af van iemand anders. Heeft niemand anders iets? Dan is je beurt voorbij.' },
+    { face: 4, kind: 'pass_right', title: 'Iedereen naar rechts!', description: 'Iedereen kiest één eigen cadeau en geeft dit tegelijkertijd aan de persoon rechts van zich. Wie niets heeft, geeft niets door.' },
+    { face: 5, kind: 'give_fewest', title: 'Help de minst bedeelde', description: 'Geef één van je cadeaus aan de persoon met de minste cadeaus. Heb je niets? Dan is je beurt voorbij.' },
+    { face: 6, kind: 'take_open', title: 'Pak én maak open!', description: 'Kies een cadeau uit het midden en pak het meteen uit.' },
   ],
   2: [
-    { face: 1, kind: 'steal', title: 'Dat pakje wil ik!', description: 'Pak één cadeau af van iemand naar keuze. Heeft niemand anders iets? Dan is je beurt voorbij.' },
-    { face: 2, kind: 'give', title: 'Geven is ook gezellig', description: 'Geef één van je cadeaus aan iemand naar keuze. Heb je niets? Dan is je beurt voorbij.' },
-    { face: 3, kind: 'swap', title: 'Eerlijk oversteken', description: 'Ruil één van je cadeaus met één cadeau van een ander. Jij kiest beide. Kan er niet geruild worden? Dan is je beurt voorbij.' },
-    { face: 4, kind: 'pass_left', title: 'Alles in beweging', description: 'Iedereen kiest één eigen cadeau. Geef ze daarna tegelijk door naar links. Wie niets heeft, geeft niets door.' },
-    { face: 5, kind: 'swap_all', title: 'De grote wissel', description: 'Ruil al jouw cadeaus met alle cadeaus van iemand naar keuze. Dat mag ook als één van jullie niets heeft.' },
-    { face: 6, kind: 'swap_others', title: 'Jij bent de baas', description: 'Kies twee andere spelers en bepaal welke twee cadeaus zij ruilen. Hebben niet twee anderen een cadeau? Dan is je beurt voorbij.' },
+    { face: 1, kind: 'reverse', title: 'Draai de speelrichting om!', description: 'De speelrichting draait om. De speler die vóór jou aan de beurt was volgens de oude richting, mag nu weer gooien.' },
+    { face: 2, kind: 'give', title: 'Geef een cadeau weg', description: 'Geef één van je cadeaus aan iemand anders naar keuze. Heb je niets? Dan is je beurt voorbij.' },
+    { face: 3, kind: 'steal', title: 'Dat pakje wil ik!', description: 'Pak een cadeau naar keuze af van iemand anders. Heeft niemand anders iets? Dan is je beurt voorbij.' },
+    { face: 4, kind: 'skip_next', title: 'Een beurt overslaan!', description: 'De eerstvolgende speler in de huidige speelrichting moet een beurt overslaan.' },
+    { face: 5, kind: 'swap', title: 'Tijd om te ruilen!', description: 'Ruil met iemand een cadeau naar keuze. Kun je niet ruilen? Dan is je beurt voorbij.' },
+    { face: 6, kind: 'pass_all_left', title: 'Iedereen blij!', description: 'Iedereen geeft tegelijkertijd ALLE eigen cadeaus door aan de persoon links van zich, ongeacht de speelrichting.' },
   ],
 };
 
@@ -996,7 +996,7 @@ function checkpoint(state) {
 }
 
 /** playerNames: 2–20 unique display names. All gifts remain physical, outside this state. */
-function createGame({ playerNames, round2Minutes = 25, fairFinish = true }, now = Date.now()) {
+function createGame({ playerNames, round2Minutes = 30, fairFinish = true }, now = Date.now()) {
   checkTime(now);
   check(Array.isArray(playerNames) && playerNames.length >= 2 && playerNames.length <= 20, 'Voeg 2 tot en met 20 spelers toe.');
   const names = playerNames.map((name) => typeof name === 'string' ? name.trim() : '');
@@ -1011,6 +1011,7 @@ function createGame({ playerNames, round2Minutes = 25, fairFinish = true }, now 
     phase: 'round1',
     round: 1,
     currentPlayerIndex: 0,
+    direction: 1,
     turn: 1,
     players: names.map((name, index) => ({ id: `p${index + 1}`, name, colorIndex: index % 8 })),
     settings: { round2Minutes, fairFinish: Boolean(fairFinish) },
@@ -1023,20 +1024,20 @@ function createGame({ playerNames, round2Minutes = 25, fairFinish = true }, now 
   return state;
 }
 
-/** Left is the next player in the seating order. Only the two-player rule-six skip is automatic. */
+/** Seating order never changes; direction applies only to turns. */
 function getAction(state, face) {
   check(Number.isInteger(face) && face >= 1 && face <= 6, 'De dobbelsteen moet 1 tot en met 6 tonen.');
   check(state.phase === 'round1' || state.phase === 'round2', 'In deze fase wordt niet gedobbeld.');
   const action = { ...RULES[state.round][face - 1], actorId: getCurrentPlayer(state).id, impossible: false, reason: null };
-  if (action.kind === 'give_left' || action.kind === 'give_right') {
-    const offset = action.kind === 'give_left' ? 1 : -1;
-    const recipient = state.players[(state.currentPlayerIndex + offset + state.players.length) % state.players.length];
-    action.recipientId = recipient.id;
-    action.recipientName = recipient.name;
+  const n = state.players.length;
+  if (action.kind === 'reverse') {
+    const next = state.players[(state.currentPlayerIndex - state.direction + n) % n];
+    action.description = 'De speelrichting draait om: ' + (state.direction === 1 ? 'tegen de klok in' : 'met de klok mee') + '. ' + next.name + ' mag nu gooien.';
   }
-  if (action.kind === 'swap_others' && state.players.length === 2) {
-    action.impossible = true;
-    action.reason = 'Jullie spelen met twee personen, dus er zijn geen twee andere spelers. Deze beurt gaat voorbij.';
+  if (action.kind === 'skip_next') {
+    const skipped = state.players[(state.currentPlayerIndex + state.direction + n) % n];
+    const next = state.players[(state.currentPlayerIndex + 2 * state.direction + 2*n) % n];
+    action.description = skipped.name + ' slaat een beurt over. ' + next.name + ' is daarna aan de beurt.';
   }
   return action;
 }
@@ -1062,7 +1063,10 @@ function acknowledgeTurn(state, now) {
     : `${actor.name} gooit ${action.face}: ${action.title}. Opdracht afgehandeld aan tafel.`,
   now, action.impossible ? 'skip' : 'move', action.face, actor.id);
   state.pending = null;
-  state.currentPlayerIndex = (state.currentPlayerIndex + 1) % state.players.length;
+  const n = state.players.length;
+  if (action.kind === 'reverse') state.direction *= -1;
+  const steps = action.kind === 'skip_next' ? 2 : 1;
+  state.currentPlayerIndex = (state.currentPlayerIndex + steps * state.direction + 2*n) % n;
   state.turn += 1;
 }
 
@@ -1082,6 +1086,12 @@ function finishRound1(state, now = Date.now()) {
   check(state.phase === 'round1', 'De eerste ronde is niet actief.');
   const next = checkpoint(state);
   if (next.pending) acknowledgeTurn(next, now);
+  // The player who last rolled starts the next round, also when the final roll was already confirmed.
+  const last = next.history.find(item => item.face && item.actorId);
+  if (last) {
+    const index = next.players.findIndex(player => player.id === last.actorId);
+    if (index >= 0) next.currentPlayerIndex = index;
+  }
   next.phase = 'intermission';
   addHistory(next, 'De stapel in het midden is leeg. Pak alle overgebleven dichte cadeaus uit.', now, 'round');
   return next;
@@ -1185,6 +1195,7 @@ function validateCore(state, withUndo) {
     check(Number.isInteger(player.colorIndex) && player.colorIndex >= 0 && player.colorIndex < 8, 'Een spelerskleur is ongeldig.');
   });
   check(Number.isInteger(state.currentPlayerIndex) && state.currentPlayerIndex >= 0 && state.currentPlayerIndex < state.players.length, 'De huidige speler klopt niet.');
+  check(state.direction === 1 || state.direction === -1, 'De speelrichting klopt niet.');
   check(Number.isSafeInteger(state.turn) && state.turn >= 1, 'Het beurtnummer klopt niet.');
   check(state.settings && Number.isInteger(state.settings.round2Minutes) && state.settings.round2Minutes >= 1 && state.settings.round2Minutes <= 120 && typeof state.settings.fairFinish === 'boolean', 'De spelinstellingen zijn ongeldig.');
   const timer = state.timer;
@@ -1221,6 +1232,21 @@ function deserializeGame(text, now = Date.now()) {
   check(typeof text === 'string' && text.length <= 4_000_000, 'Dit spelbestand is te groot of niet leesbaar.');
   let state;
   try { state = JSON.parse(text); } catch { throw new Error('Dit is geen leesbaar spelbestand. Kies een opgeslagen .json-bestand.'); }
+  // Upgrade already saved v2 games without losing players, timer or turn.
+  if (state?.version === 2) {
+    const migrate = saved => {
+      saved.version = VERSION;
+      saved.direction = 1;
+      if (saved.phase === 'intermission') {
+        const last = saved.history?.find(item => item.face && item.actorId);
+        const index = saved.players?.findIndex(p => p.id === last?.actorId);
+        if (index >= 0) saved.currentPlayerIndex = index;
+      }
+      if (saved.pending) saved.pending = getAction(saved, saved.pending.face);
+    };
+    migrate(state);
+    if (Array.isArray(state.undo)) state.undo.forEach(migrate);
+  }
   validateState(state);
   if (state.pending) state.pending = getAction(state, state.pending.face);
   state.undo.forEach((snapshot) => { if (snapshot.pending) snapshot.pending = getAction(snapshot, snapshot.pending.face); });
@@ -1247,7 +1273,8 @@ const icon = {
 };
 const avatar = (name,index=0) => `<span class="avatar" style="background:${COLORS[index%COLORS.length]}" aria-hidden="true">${esc(name.trim().split(/\s+/).slice(0,2).map(part=>[...part][0]).join('').toLocaleUpperCase('nl-NL'))}</span>`;
 let state = null;
-let prefs = { sound:true, hideTimer:true, playerNames:['Sebastiaan'], round2Minutes:25, fairFinish:true };
+let prefs = { sound:true, hideTimer:true, playerNames:['Sebastiaan'], round2Minutes:30, fairFinish:true };
+let finalRoll=null;
 let busy=false, storageOK=true, toastTimeout, audioContext, modalPreviousFocus, modalSubmit=null, wakeLock=null;
 
 try {
@@ -1255,7 +1282,7 @@ try {
  if(savedPrefs&&typeof savedPrefs==='object'){
   for(const key of ['sound','hideTimer','fairFinish'])if(typeof savedPrefs[key]==='boolean')prefs[key]=savedPrefs[key];
   if(Array.isArray(savedPrefs.playerNames)&&savedPrefs.playerNames.length<=20&&savedPrefs.playerNames.every(n=>typeof n==='string'&&n.trim()&&n.length<=32))prefs.playerNames=savedPrefs.playerNames;
-  if(Number.isInteger(savedPrefs.round2Minutes)&&savedPrefs.round2Minutes>=1&&savedPrefs.round2Minutes<=120)prefs.round2Minutes=savedPrefs.round2Minutes;
+  if(Number.isInteger(savedPrefs.round2Minutes)&&savedPrefs.round2Minutes>=1&&savedPrefs.round2Minutes<=120)prefs.round2Minutes=savedPrefs.round2Minutes===25?30:savedPrefs.round2Minutes;
  }
  const saved=localStorage.getItem(STORAGE_KEY);
  if(saved)state=Game.tick(Game.deserializeGame(saved),Date.now());
@@ -1264,6 +1291,7 @@ try {
 function savePrefs(){try{localStorage.setItem(PREF_KEY,JSON.stringify(prefs));}catch{storageOK=false;}$('#storage-warning').hidden=storageOK;}
 function persist(){try{if(state)localStorage.setItem(STORAGE_KEY,Game.serializeGame(state));else localStorage.removeItem(STORAGE_KEY);storageOK=true;}catch{storageOK=false;}savePrefs();}
 function setState(next,{announce=true}={}){
+ if(!next||next.phase!=='finished')finalRoll=null;
  const previousPhase=state?.phase;state=next;persist();render();
  if(announce&&state)$('#live-announcement').textContent=state.pending?`${Game.getCurrentPlayer(state).name} gooit ${state.pending.face}. ${state.pending.description}`:state.history[0]?.text||'';
  if(previousPhase==='round2'&&state&&state.phase!=='round2')playSound('finish');
@@ -1286,28 +1314,27 @@ function setupScreen(){
  return `<section class="hero host-setup"><p class="eyebrow">Het Sinterklaasspel voor onze familie</p><h1>Pakjesavond bij <em>de Bruin.</em></h1><p class="hero-subtitle">De cadeaus op tafel. De iPad in het midden. Spelen maar.</p></section>
  <div class="setup-layout"><section class="panel setup-panel" aria-labelledby="setup-title"><div class="section-heading"><h2 id="setup-title">Wie schuiven er aan?</h2><span>${count} ${count===1?'speler':'spelers'}</span></div>
  <form id="player-form"><label class="form-label" for="player-name">Naam van een familielid</label><div class="input-with-button"><input id="player-name" name="name" placeholder="Bijvoorbeeld: Sanne" maxlength="400" autocomplete="off" autocapitalize="words" enterkeyhint="done" required><button class="btn secondary" type="submit" ${count>=20?'disabled':''}>Toevoegen</button></div></form><p class="help-text">Voeg namen toe met de klok mee. Meerdere tegelijk? Gebruik komma’s.</p><div class="player-chips">${prefs.playerNames.map((name,index)=>`<span class="player-chip">${avatar(name,index)}<span>${esc(name)}</span><button class="icon-button" data-action="remove-player" data-index="${index}" aria-label="${esc(name)} verwijderen">${icon.close}</button></span>`).join('')}</div>
- <hr class="divider"><div class="field"><label for="round-minutes">Hoe lang willen jullie ruilen?</label><select id="round-minutes">${[10,15,20,25,30,40,45,60,prefs.round2Minutes].filter((n,i,a)=>a.indexOf(n)===i).sort((a,b)=>a-b).map(n=>`<option value="${n}" ${prefs.round2Minutes===n?'selected':''}>${n} minuten</option>`).join('')}</select></div>
+ <hr class="divider"><div class="field"><label for="round-minutes">Hoe lang willen jullie ruilen?</label><select id="round-minutes">${[30,45,prefs.round2Minutes].filter((n,i,a)=>a.indexOf(n)===i).sort((a,b)=>a-b).map(n=>`<option value="${n}" ${prefs.round2Minutes===n?'selected':''}>${n} minuten</option>`).join('')}</select></div>
  <label class="checkbox-field"><input id="hide-timer" type="checkbox" ${prefs.hideTimer?'checked':''}><span>Houd het einde spannend<small>De resterende tijd blijft verborgen.</small></span></label><label class="checkbox-field"><input id="fair-finish" type="checkbox" ${prefs.fairFinish?'checked':''}><span>Iedereen eindigt met 3 cadeaus<small>Na afloop delen jullie de extra cadeaus eerlijk.</small></span></label>
  <button class="btn primary large full-width" data-action="start" ${count<2?'disabled':''}>${icon.die} Pakjesavond starten</button><p class="help-text text-center">${count<2?'Voeg nog minstens één speler toe.':'De eerste naam begint. Veel plezier!'}</p></section>
  <aside class="panel preview-panel"><span class="status-pill">Iedereen brengt 3 cadeaus mee</span><div class="preview-stage" aria-hidden="true"><div class="preview-gift"></div><div class="preview-gift"></div><div class="preview-gift"></div></div><div class="preview-caption"><h2>Gooi. Ruil.<br>En gun elkaar niets.</h2><p class="muted">Eerst verdelen en uitpakken. Daarna begint de strijd om de leukste cadeaus.</p></div><div class="table-note"><strong>Zo simpel is het.</strong><p>Tik om te gooien. Voer de opdracht uit op tafel. Tik op ‘Volgende speler’.</p></div><div class="stat-row"><div class="stat"><strong>2</strong><span>rondes</span></div><div class="stat"><strong>3</strong><span>cadeaus p.p.</span></div><div class="stat"><strong>1</strong><span>iPad op tafel</span></div></div></aside></div><div class="setup-bottom"><p class="footer-note">Je spel wordt automatisch op deze iPad bewaard.</p><button class="btn ghost" data-action="import">Bewaard spel openen</button></div>`;
 }
 function steps(){const i=state.phase==='round1'?0:state.phase==='intermission'?1:state.phase==='round2'?2:3;return `<nav class="round-tabs" aria-label="Voortgang"><span class="round-step ${i===0?'active':i>0?'complete':''}">Ronde 1 · Verdelen</span><span class="round-step ${i===1?'active':i>1?'complete':''}">Uitpakken</span><span class="round-step ${i===2?'active':i>2?'complete':''}">Ronde 2 · Ruilen</span><span class="round-step ${i===3?'active':''}">De buit</span></nav>`;}
 function diceMarkup(face=1){return `<div class="dice ${busy?'rolling':''}" role="img" aria-label="${busy?'De dobbelsteen rolt':'Dobbelsteen: '+face}"><div class="dice-face" data-value="${face}">${Array.from({length:9},()=>'<span class="pip"></span>').join('')}</div></div>`;}
-function seating(){const current=Game.getCurrentPlayer(state);return `<aside class="panel seating-panel"><div class="section-heading"><h2>Rond de tafel</h2><span>${state.players.length}</span></div><ol class="host-sidebar-list">${state.players.map((p,index)=>`<li class="seat-row ${p.id===current.id?'is-current':''}">${avatar(p.name,p.colorIndex)}<span>${esc(p.name)}${p.id===current.id?'<small>Nu aan de beurt</small>':''}</span><span class="seat-number">${index+1}</span></li>`).join('')}</ol>${state.phase==='round2'?timerMarkup():'<p class="help-text">De volgorde loopt met de klok mee.</p>'}<button class="btn ghost full-width" data-action="menu">Spelopties</button></aside>`;}
+function seating(){const current=Game.getCurrentPlayer(state);return `<aside class="panel seating-panel"><div class="section-heading"><h2>Rond de tafel</h2><span>${state.players.length}</span></div><ol class="host-sidebar-list">${state.players.map((p,index)=>`<li class="seat-row ${p.id===current.id?'is-current':''}">${avatar(p.name,p.colorIndex)}<span>${esc(p.name)}${p.id===current.id?'<small>Nu aan de beurt</small>':''}</span><span class="seat-number">${index+1}</span></li>`).join('')}</ol>${'<p class="status-pill" style="margin:12px 0">'+(state.direction===-1?'↶ Tegen de klok in':'↻ Met de klok mee')+'</p>'}${state.phase==='round2'?timerMarkup():''}<button class="btn ghost full-width" data-action="menu">Spelopties</button></aside>`;}
 function timerMarkup(){return `<div class="timer-card"><div class="timer-row"><div class="timer-pill ${state.timer.running?'':'paused'}"><span class="timer-label">${state.timer.expired?'Tijd is om':state.timer.running?'Ruiltijd':'Even pauze'}</span><strong id="timer-display" aria-live="off"></strong></div><div class="inline-actions"><button class="btn ghost compact" data-action="hide-time" aria-label="${prefs.hideTimer?'Resterende tijd tonen':'Resterende tijd verbergen'}">${prefs.hideTimer?'Toon tijd':'Verberg tijd'}</button><button class="btn secondary compact" data-action="pause" ${state.timer.expired?'disabled':''}>${state.timer.running?'Pauzeren':'Hervatten'}</button></div></div>${state.timer.expired&&state.pending?'<p class="help-text">Dit is de laatste opdracht. Maak hem nog even af.</p>':''}</div>`;}
 function playScreen(){
  const p=Game.getCurrentPlayer(state),action=state.pending,paused=state.phase==='round2'&&!state.timer.running&&!state.timer.expired,face=action?.face||state.history.find(item=>item.face)?.face||1;
  let description=action?.description||'Tik op de dobbelsteenknop en laat het lot beslissen.';
- if(action?.recipientName)description=`Geef één van je cadeaus aan ${action.recipientName}, je ${action.kind==='give_left'?'linkerbuur':'rechterbuur'}.`;
  if(action?.impossible)description=action.reason;
  if(paused&&!action)description='Tijd voor een pepernoot. Hervat als iedereen er weer is.';
  return `${steps()}<div class="host-layout"><section class="panel host-table"><div class="host-turn"><div class="turn-person">${avatar(p.name,p.colorIndex)}<div><p class="panel-kicker">${action?'Deze opdracht is voor':'Aan de beurt'}</p><h2>${esc(p.name)}</h2></div></div><span class="status-pill">Beurt ${state.turn}</span></div>
- <div class="host-stage"><div class="host-die">${diceMarkup(face)}${action?`<span class="dice-caption">Je gooide ${face}</span>`:''}</div><div class="host-instruction"><p class="eyebrow">${busy?'Daar gaat-ie…':action?'Worp '+face:paused?'Even pauze':'Jouw moment'}</p><h2>${busy?'De spanning stijgt…':action?esc(action.title):paused?'Pak iets lekkers.':'Wat wordt jouw worp?'}</h2><p>${busy?'':esc(description)}</p>${action&&['give_left','give_right','unwrap','give','swap'].includes(action.kind)?'<p class="host-hint">Kun je deze opdracht niet uitvoeren? Dan is je beurt voorbij.</p>':''}</div></div>
+ <div class="host-stage"><div class="host-die">${diceMarkup(face)}${action?`<span class="dice-caption">Je gooide ${face}</span>`:''}</div><div class="host-instruction"><p class="eyebrow">${busy?'Daar gaat-ie…':action?'Worp '+face:paused?'Even pauze':'Jouw moment'}</p><h2>${busy?'De spanning stijgt…':action?esc(action.title):paused?'Pak iets lekkers.':'Wat wordt jouw worp?'}</h2><p>${busy?'':esc(description)}</p>${action&&['give_fewest','give','swap','steal'].includes(action.kind)?'<p class="host-hint">Kun je deze opdracht niet uitvoeren? Dan is je beurt voorbij.</p>':''}</div></div>
  <div class="host-controls">${action?`<button id="next-button" class="btn primary large full-width" data-action="next" ${busy?'disabled':''}>${icon.check} ${state.timer.expired?'Laatste opdracht afgerond':'Volgende speler'}</button>`:`<button id="roll-button" class="btn primary large full-width" data-action="roll" ${busy||paused?'disabled':''}>${icon.die} Gooi de dobbelsteen</button>`}<p class="help-text text-center">${action?'Voer de opdracht eerst uit met de cadeaus op tafel.':'De cadeaus blijven op tafel. De dobbelsteen doet de rest.'}</p></div>
  <div class="host-bottom"><button class="btn ghost compact" data-action="undo" ${!state.undo.length||busy?'disabled':''}>Ongedaan maken</button><button class="btn ghost compact" data-action="manual" ${action||busy||paused?'disabled':''}>Echte dobbelsteen</button></div>${state.phase==='round1'?'<div class="host-banner"><span>Alle cadeaus uit het midden verdeeld?</span><button class="btn secondary" data-action="end-round1">Alles verdeeld</button></div>':''}</section>${seating()}</div>`;
 }
-function intermissionScreen(){return `${steps()}<section class="panel phase-card"><div class="phase-icon">${icon.gift}</div><p class="eyebrow">Ronde 1 is klaar</p><h1>Alles mag <em>open.</em></h1><p>Pak de laatste dichte cadeaus uit.<br>Bekijk de buit — en bedenk welk cadeau jij straks wilt hebben.</p><div class="end-note"><strong>Vanaf nu is geen cadeau veilig.</strong><span>Jullie krijgen ${state.settings.round2Minutes} minuten om te stelen, weg te geven en te ruilen.</span></div><button class="btn primary large" data-action="start-round2">${icon.die} Start het ruilen</button><p class="help-text">De timer start pas wanneer iedereen klaar is.</p><button class="btn ghost" data-action="undo">Terug naar ronde 1</button></section>`;}
-function finishedScreen(){return `${steps()}<section class="panel phase-card finished-card"><div class="phase-icon">${icon.gift}</div><p class="eyebrow">Familie de Bruin · Pakjesavond</p><h1>De buit is <em>binnen.</em></h1><p>De tijd is om! Wat voor je ligt, is van jou.<br>Hopelijk precies dat cadeau waar je op hoopte.</p>${state.settings.fairFinish?'<div class="end-note"><strong>Nog even eerlijk delen: 3 cadeaus per persoon.</strong><span>Heb je er meer? Kies zelf welke extra cadeaus terug in het midden gaan. Wie minder heeft, kiest om de beurt tot iedereen er drie heeft.</span></div>':''}<p class="finish-wish">Fijne pakjesavond, familie!</p><div class="inline-actions centered"><button class="btn primary large" data-action="new-game">Nog een potje</button><button class="btn secondary" data-action="history">Terugblik</button></div><button class="btn ghost" data-action="menu">Spelopties</button></section>`;}
+function intermissionScreen(){return `${steps()}<section class="panel phase-card"><div class="phase-icon">${icon.gift}</div><p class="eyebrow">Ronde 1 is klaar</p><h1>Alles mag <em>open.</em></h1><p>Pak de laatste dichte cadeaus uit.<br>Bekijk de buit — en bedenk welk cadeau jij straks wilt hebben.</p><div class="end-note"><strong>Vanaf nu is geen cadeau veilig.</strong><span>Jullie krijgen ${state.settings.round2Minutes} minuten om te stelen, weg te geven en te ruilen. ${esc(Game.getCurrentPlayer(state).name)} begint opnieuw.</span></div><button class="btn primary large" data-action="start-round2">${icon.die} Start het ruilen</button><p class="help-text">De timer start pas wanneer iedereen klaar is.</p><button class="btn ghost" data-action="undo">Terug naar ronde 1</button></section>`;}
+function finishedScreen(){return `${steps()}<section class="panel phase-card finished-card"><div class="phase-icon">${icon.gift}</div><p class="eyebrow">Familie de Bruin · Pakjesavond</p><h1>De buit is <em>binnen.</em></h1><p>De tijd is om! Wat voor je ligt, is van jou.<br>Hopelijk precies dat cadeau waar je op hoopte.</p>${state.settings.fairFinish?'<div class="end-note"><strong>Nog even eerlijk delen: 3 cadeaus per persoon.</strong><span>Heb je er meer? Kies zelf welke extra cadeaus terug in het midden gaan. Wie minder dan drie cadeaus heeft, dobbelt verder. Gooi je 1 of 6? Pak één cadeau uit het midden. Ga door tot iedereen er drie heeft.</span></div>':''}${state.settings.fairFinish?`<button class="btn primary large" data-action="fair-roll">${icon.die} Dobbel om een overgebleven cadeau</button>${finalRoll!==null?`<div class="end-note" role="status"><strong>Je gooide ${finalRoll}</strong><span>${[1,6].includes(finalRoll)?'Pak één cadeau uit het midden als je er minder dan drie hebt.':'Helaas! Geef de dobbelsteen door aan de volgende speler met minder dan drie cadeaus.'}</span></div>`:''}`:''}<p class="finish-wish">Fijne pakjesavond, familie!</p><div class="inline-actions centered"><button class="btn primary large" data-action="new-game">Nog een potje</button><button class="btn secondary" data-action="history">Terugblik</button></div><button class="btn ghost" data-action="menu">Spelopties</button></section>`;}
 function updateTimer(){const e=$('#timer-display');if(!e||!state)return;const s=Math.ceil(Game.remainingMs(state,Date.now())/1000);e.textContent=state.timer.expired?'Laatste worp':prefs.hideTimer?'Nog even spannend…':`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;}
 function randomFace(){if(window.crypto?.getRandomValues){const n=new Uint32Array(1);do{window.crypto.getRandomValues(n);}while(n[0]>=4294967292);return n[0]%6+1;}return Math.floor(Math.random()*6)+1;}
 function doRoll(face=null){
@@ -1322,7 +1349,7 @@ function closeModal(){ $('#modal-root').innerHTML='';document.body.classList.rem
 function openModal(title,body,footer='',onSubmit=null){
  modalPreviousFocus=document.activeElement;modalSubmit=onSubmit;$('#modal-root').innerHTML=`<div class="modal-backdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-header"><h2 id="modal-title">${title}</h2><button class="icon-button" data-action="close-modal" aria-label="Venster sluiten">${icon.close}</button></div><div class="modal-body">${body}</div>${footer?`<div class="modal-footer">${footer}</div>`:''}</section></div>`;document.body.classList.add('modal-open');main.inert=true;$('.topbar').inert=true;requestAnimationFrame(()=>{const target=$('.modal input')||$('.modal button');target?.focus();});
 }
-function rulesModal(){openModal('Onze spelregels',`<p><strong>Iedereen brengt 3 ingepakte cadeaus mee.</strong> Leg ze in het midden en zet de iPad op tafel. Voeg de namen met de klok mee toe. ‘Links’ is de volgende naam in die volgorde.</p>${[1,2].map(r=>`<h3>Ronde ${r} · ${r===1?'Verdelen en uitpakken':'Afpakken en ruilen'}</h3><table class="rules-table"><thead><tr><th>Worp</th><th>Opdracht</th></tr></thead><tbody>${Game.RULES[r].map(rule=>`<tr><td><strong>${rule.face}</strong></td><td>${esc(rule.description)}</td></tr>`).join('')}</tbody></table>`).join('')}<h3>Zo loopt het spel</h3><p>Tik op ‘Volgende speler’ als de opdracht op tafel is uitgevoerd. Is de stapel leeg? Tik op ‘Alles verdeeld’. Pak dan alle dichte cadeaus uit en start samen ronde 2.</p><p>Als de timer afgaat, maak je alleen de al gegooide opdracht nog af. Daarna houdt iedereen zijn cadeaus. Met ‘iedereen 3 cadeaus’ verdelen jullie het overschot op tafel.</p><h3>Onze afspraken</h3><ul><li>Ruilen en afpakken mag je niet weigeren.</li><li>Kun je de opdracht niet uitvoeren? Je beurt gaat voorbij.</li><li>Bij een volledige wissel mag iemand ook nul cadeaus hebben.</li><li>Bij tegelijk doorgeven kiest iedereen eerst één cadeau.</li><li>Met twee spelers sla je ‘twee anderen ruilen’ over.</li></ul>`,`<button class="btn primary" data-action="close-modal">Duidelijk, spelen maar</button>`);}
+function rulesModal(){openModal('Onze spelregels',`<p><strong>Iedereen brengt 3 ingepakte cadeaus mee.</strong> Leg ze in het midden en zet de iPad op tafel. Voeg de namen met de klok mee toe. ‘Links’ is de volgende naam in die volgorde.</p>${[1,2].map(r=>`<h3>Ronde ${r} · ${r===1?'Verdelen en uitpakken':'Afpakken en ruilen'}</h3><table class="rules-table"><thead><tr><th>Worp</th><th>Opdracht</th></tr></thead><tbody>${Game.RULES[r].map(rule=>`<tr><td><strong>${rule.face}</strong></td><td>${esc(rule.description)}</td></tr>`).join('')}</tbody></table>`).join('')}<h3>Zo loopt het spel</h3><p>Tik op ‘Volgende speler’ als de opdracht op tafel is uitgevoerd. Is de stapel leeg? Tik op ‘Alles verdeeld’. Pak dan alle dichte cadeaus uit. Ronde 2 begint bij degene die als laatste in ronde 1 gooide. Stel de timer in op 30 of 45 minuten.</p><p>Als de timer afgaat, maak je alleen de al gegooide opdracht nog af. Daarna houdt iedereen zijn cadeaus. Met ‘iedereen 3 cadeaus’ leggen spelers met te veel cadeaus het overschot in het midden. Spelers met minder dan drie dobbelen verder: bij 1 of 6 mogen zij een cadeau pakken.</p><h3>Onze afspraken</h3><ul><li>Ruilen en afpakken mag je niet weigeren.</li><li>Kun je de opdracht niet uitvoeren? Je beurt gaat voorbij.</li><li>Bij een groepsactie in ronde 1 geeft iedereen één cadeau tegelijk door. Bij 6 in ronde 2 geeft iedereen alle cadeaus door naar links.</li><li>Bij 1 in ronde 2 verandert de speelrichting; bij 4 wordt de volgende speler automatisch overgeslagen.</li><li>Bij gelijke minste aantallen kies je zelf aan wie je geeft.</li></ul>`,`<button class="btn primary" data-action="close-modal">Duidelijk, spelen maar</button>`);}
 function historyModal(){openModal('Wat gebeurde er?',`<ol class="history-list">${state.history.map(item=>`<li class="history-item"><time>${new Intl.DateTimeFormat('nl-NL',{hour:'2-digit',minute:'2-digit'}).format(item.at)}</time><span>${esc(item.text)}</span></li>`).join('')}</ol>`);}
 function exportGame(){if(!state)return;const blob=new Blob([Game.serializeGame(state)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='familie-de-bruin-spel.json';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);toast('Het spelbestand wordt bewaard. Hiermee kun je later verder.');}
 function menuModal(){openModal('Even regelen',`<div class="menu-options"><button class="btn secondary" data-action="history">Terugblik op het spel</button><button class="btn secondary" data-action="export">Spel bewaren als bestand</button><button class="btn secondary" data-action="import">Bewaard spel openen</button>${state.phase==='round2'?'<button class="btn secondary" data-action="finish-early">Ronde nu afronden</button>':''}<button class="btn ghost" data-action="new-game">Nieuw spel beginnen</button></div><p class="help-text">Je voortgang wordt automatisch op deze iPad bewaard. Pauzeer de timer als jullie een onderbreking nemen; hij loopt door wanneer je de pagina sluit.</p>`);}
@@ -1337,6 +1364,7 @@ document.addEventListener('click',async event=>{
   case 'remove-player':prefs.playerNames.splice(Number(button.dataset.index),1);savePrefs();render();break;
   case 'start':unlockAudio();setState(Game.createGame({playerNames:prefs.playerNames,round2Minutes:prefs.round2Minutes,fairFinish:prefs.fairFinish}));window.scrollTo({top:0,behavior:'instant'});break;
   case 'roll':doRoll();break;
+  case 'fair-roll':if(state?.phase==='finished'&&state.settings.fairFinish){finalRoll=randomFace();playSound('roll');render();}break;
   case 'next':setState(Game.completeTurn(state,Date.now()));break;
   case 'undo':setState(Game.undoMove(state,Date.now()));toast('Laatste handeling teruggezet. Draai de opdracht op tafel zo nodig ook terug.');break;
   case 'manual':openModal('Wat heb je gegooid?','<p>Gooi de echte dobbelsteen en tik het aantal ogen aan.</p><div class="manual-faces large-faces">'+[1,2,3,4,5,6].map(n=>`<button class="btn secondary" data-action="manual-roll" data-face="${n}" aria-label="Ik gooide ${n}">${n}</button>`).join('')+'</div>');break;
