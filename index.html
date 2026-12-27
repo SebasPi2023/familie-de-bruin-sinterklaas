@@ -367,6 +367,21 @@ h2 .icon{width:21px}
 #caller.calling{box-shadow:0 0 0 3px #efb857;background:#fff2cf;color:#654415}
 .voiceCredit{font-size:.87rem;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
 .voiceCredit a{color:var(--green)}
+
+.boardTop{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.scorecard .boardTop h2{padding:0;margin:0;border:0}
+.readStand{background:#e8f4eb;color:#08624d;gap:6px;padding:0 12px;font-size:.92rem;border:1px solid #c8dfd2}
+.readStand .icon{width:18px;height:18px}
+.readStand[aria-pressed=true]{background:#ffefd0;color:#754216;border-color:#f5ce85}
+.standing.reading-row{background:#fff1cf;box-shadow:inset 4px 0 #e69b2e}
+@media(min-width:900px) and (orientation:landscape){
+ .boardTop{padding:12px var(--side);margin:0;border-bottom:1px solid var(--line)}
+}
+@media(max-width:420px),(min-width:900px) and (max-width:1120px) and (orientation:landscape){
+ .scorecard .boardTop h2{font-size:1.04rem;gap:6px}
+ .readStand{padding:0 8px;font-size:.875rem}
+}
+@media(max-width:362px){.boardTop h2 .icon{display:none}.readStand{padding:0 6px}}
 </style>
 </head>
 <body>
@@ -499,8 +514,17 @@ function scoreCall(before,after,hit){
  return spokenNumber(hit)+'!'+(milestone?' '+spokenPoints(after):'')
 }
 // Fixed calls only. No player names or game state are sent to the audio host.
-const pack={"banks":[["piper-63d2379009.mp3",3409],["piper-ed119846ed.mp3",5401],["piper-5146b4a01e.mp3",2326],["piper-e83b9668de.mp3",3104],["piper-d001de5b92.mp3",3104]],"clips":[[0,2205,14744],[0,19154,9040],[0,30399,9714],[0,42318,11392],[0,55915,10811],[1,2205,16031],[1,20441,18728],[1,41374,14603],[1,58182,13476],[1,73863,14811],[1,90879,12464],[1,105548,16057],[1,123810,15328],[1,141343,16932],[1,160480,21651],[1,184336,18834],[1,205375,19420],[1,227000,20432],[1,249637,16236],[1,268078,17335],[0,68931,17506],[1,287618,18856],[1,308679,20648],[1,331532,19697],[1,353434,22594],[1,378233,22458],[1,402896,23039],[1,428140,19908],[1,450253,18920],[1,471378,19306],[1,492889,16019],[1,511113,18820],[1,532138,20061],[1,554404,20598],[1,577207,21410],[1,600822,21171],[1,624198,24089],[1,650492,20079],[1,672776,20305],[1,695286,20500],[0,88642,18184],[1,717991,20961],[1,741157,22333],[1,765695,20828],[1,788728,22056],[1,812989,24244],[1,839438,26228],[1,867871,22968],[1,893044,22929],[1,918178,23025],[1,943408,16965],[1,962578,19877],[1,984660,20456],[1,1007321,21319],[1,1030845,26231],[2,2205,26764],[2,31174,26642],[2,60021,20938],[2,83164,19147],[2,104516,20284],[0,109031,19245],[2,127005,23455],[2,152665,21329],[2,176199,22751],[2,201155,22625],[2,225985,25531],[2,253721,33583],[2,289509,22133],[2,313847,23030],[2,339082,23536],[2,364823,19444],[2,386472,20189],[2,408866,21599],[2,432670,21986],[2,456861,22364],[2,481430,24306],[2,507941,25386],[2,535532,22675],[2,560412,21613],[2,584230,23225],[0,130481,15889],[2,609660,19820],[2,631685,19602],[2,653492,18159],[2,673856,19558],[2,695619,19714],[2,717538,21798],[2,741541,18513],[2,762259,18636],[2,783100,17491],[2,802796,17427],[2,822428,18379],[2,843012,19607],[2,864824,19342],[2,886371,22508],[2,911084,24101],[2,937390,24407],[2,964002,20959],[2,987166,17845],[2,1007216,21936],[0,148575,28098],[3,2205,43785],[3,48195,42392],[3,92792,43937],[3,138934,46266],[3,187405,47450],[3,237060,48058],[3,287323,44701],[3,334229,42933],[3,379367,44904],[3,426476,45761],[3,474442,45145],[3,521792,44278],[3,568275,48292],[3,618772,48489],[3,669466,47960],[3,719631,50464],[3,772300,47767],[3,822272,49190],[3,873667,47172],[0,178878,51854],[3,923044,51205],[3,976454,52190],[3,1030849,51711],[3,1084765,51788],[3,1138758,51807],[3,1192770,54752],[3,1249727,50977],[3,1302909,48906],[4,2205,51558],[4,55968,47810],[4,105983,51931],[4,160119,51027],[4,213351,52862],[4,268418,52878],[4,323501,53496],[4,379202,59334],[4,440741,50713],[4,493659,53585],[4,549449,51701],[0,232937,54989],[4,603355,51560],[4,657120,52915],[4,712240,53371],[4,767816,53851],[4,823872,54472],[4,880549,57018],[4,939772,52644],[4,994621,51116],[4,1047942,53070],[4,1103217,45572],[4,1150994,49646],[4,1202845,50915],[4,1255965,50880],[4,1309050,51813],[4,1363068,52325],[4,1417598,64209],[0,290131,21219]]};
+const pack={"banks":[["piper-63d2379009.mp3",3409],["piper-ed119846ed.mp3",5401],["piper-5146b4a01e.mp3",2326],["piper-e83b9668de.mp3",3104],["piper-d001de5b92.mp3",3104],["piper-4352f3be87.mp3",3185]],"clips":[[0,2205,14744],[0,19154,9040],[0,30399,9714],[0,42318,11392],[0,55915,10811],[1,2205,16031],[1,20441,18728],[1,41374,14603],[1,58182,13476],[1,73863,14811],[1,90879,12464],[1,105548,16057],[1,123810,15328],[1,141343,16932],[1,160480,21651],[1,184336,18834],[1,205375,19420],[1,227000,20432],[1,249637,16236],[1,268078,17335],[0,68931,17506],[1,287618,18856],[1,308679,20648],[1,331532,19697],[1,353434,22594],[1,378233,22458],[1,402896,23039],[1,428140,19908],[1,450253,18920],[1,471378,19306],[1,492889,16019],[1,511113,18820],[1,532138,20061],[1,554404,20598],[1,577207,21410],[1,600822,21171],[1,624198,24089],[1,650492,20079],[1,672776,20305],[1,695286,20500],[0,88642,18184],[1,717991,20961],[1,741157,22333],[1,765695,20828],[1,788728,22056],[1,812989,24244],[1,839438,26228],[1,867871,22968],[1,893044,22929],[1,918178,23025],[1,943408,16965],[1,962578,19877],[1,984660,20456],[1,1007321,21319],[1,1030845,26231],[2,2205,26764],[2,31174,26642],[2,60021,20938],[2,83164,19147],[2,104516,20284],[0,109031,19245],[2,127005,23455],[2,152665,21329],[2,176199,22751],[2,201155,22625],[2,225985,25531],[2,253721,33583],[2,289509,22133],[2,313847,23030],[2,339082,23536],[2,364823,19444],[2,386472,20189],[2,408866,21599],[2,432670,21986],[2,456861,22364],[2,481430,24306],[2,507941,25386],[2,535532,22675],[2,560412,21613],[2,584230,23225],[0,130481,15889],[2,609660,19820],[2,631685,19602],[2,653492,18159],[2,673856,19558],[2,695619,19714],[2,717538,21798],[2,741541,18513],[2,762259,18636],[2,783100,17491],[2,802796,17427],[2,822428,18379],[2,843012,19607],[2,864824,19342],[2,886371,22508],[2,911084,24101],[2,937390,24407],[2,964002,20959],[2,987166,17845],[2,1007216,21936],[0,148575,28098],[3,2205,43785],[3,48195,42392],[3,92792,43937],[3,138934,46266],[3,187405,47450],[3,237060,48058],[3,287323,44701],[3,334229,42933],[3,379367,44904],[3,426476,45761],[3,474442,45145],[3,521792,44278],[3,568275,48292],[3,618772,48489],[3,669466,47960],[3,719631,50464],[3,772300,47767],[3,822272,49190],[3,873667,47172],[0,178878,51854],[3,923044,51205],[3,976454,52190],[3,1030849,51711],[3,1084765,51788],[3,1138758,51807],[3,1192770,54752],[3,1249727,50977],[3,1302909,48906],[4,2205,51558],[4,55968,47810],[4,105983,51931],[4,160119,51027],[4,213351,52862],[4,268418,52878],[4,323501,53496],[4,379202,59334],[4,440741,50713],[4,493659,53585],[4,549449,51701],[0,232937,54989],[4,603355,51560],[4,657120,52915],[4,712240,53371],[4,767816,53851],[4,823872,54472],[4,880549,57018],[4,939772,52644],[4,994621,51116],[4,1047942,53070],[4,1103217,45572],[4,1150994,49646],[4,1202845,50915],[4,1255965,50880],[4,1309050,51813],[4,1363068,52325],[4,1417598,64209],[0,290131,21219],[5,2205,22778],[5,27188,20760],[5,50153,22089],[5,74447,21957],[5,98609,26857],[5,127671,27980],[5,157856,23186],[5,183247,19113],[5,204565,21798],[5,228568,22302],[5,253075,18994],[5,274274,23823],[5,300302,23668],[5,326175,24556],[5,352936,21844],[5,376985,23338],[5,402528,21274],[5,426007,22028],[5,450240,22966],[5,475411,26251],[5,503867,22495],[5,528567,26273],[5,557045,28956],[5,588206,25746],[5,616157,13137],[5,631499,15730],[5,649434,17626],[5,669265,17356],[5,688826,19435],[5,710466,20917],[5,733588,22379],[5,758172,18603],[5,778980,18556],[5,799741,19255],[5,821201,17879],[5,841285,19761],[5,863251,20013],[5,885469,29970],[5,917644,30547]]};
 const AudioEngine=typeof window==='undefined'?null:(window.AudioContext||window.webkitAudioContext);
+// A match has at most 99 rounds of 156 points. Never use clip 157 (Game on!) as a score.
+function totalClips(n){
+ if(n<=156)return [n];
+ const ids=[];
+ if(n>=1000){ids.push(166+Math.floor(n/1000));n%=1000}
+ if(n>=100){ids.push(157+Math.floor(n/100));n%=100}
+ if(n)ids.push(n);
+ return ids
+}
 function makeDeck(indicator){
  let ctx,playing,epoch=0,tail=Promise.resolve(),unlock=null;
  const decoded=new Map();
@@ -546,7 +570,7 @@ function makeDeck(indicator){
    }
    load(0).catch(()=>{});
  }
- function play(ids,lead,fallback,final){
+ function play(ids,lead,fallback,final,mode='call'){
    const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
    const stamp=epoch;
    try{prepare()}catch{fallback();return}
@@ -566,10 +590,10 @@ function makeDeck(indicator){
        await Promise.race([unlock,new Promise((_,fail)=>setTimeout(()=>fail(Error('Audio suspended')),2000))])
      }
      for(const [index,clip] of clips.entries()){
-       const isTotal=(final&&ids[index]!==157)||index>0;
-       const isSet=ids[index]===20;
+       const isTotal=mode==='total'||(mode==='call'&&((final&&ids[index]!==157)||index>0));
+       const isSet=mode==='call'&&ids[index]===20;
        const rate=isTotal||isSet?0.90:1;
-       if(isTotal)await wait(lead?600:400);
+       if(isTotal&&(mode==='call'||index===0))await wait(lead?600:400);
        if(stamp!==epoch)return;
        const src=ctx.createBufferSource();
        playing=src;src.buffer=clip.buffer;src.playbackRate.value=rate;src.connect(ctx.destination);
@@ -581,11 +605,12 @@ function makeDeck(indicator){
        });
        if(stamp===epoch){
          playing=null;indicator.classList.remove('calling');
-         if(isTotal)await wait(350);
+         if(isTotal&&index===clips.length-1)await wait(350);
          else if(isSet&&clips.length===1)await wait(250)
        }
      }
    }).catch(()=>{if(stamp===epoch){indicator.classList.remove('calling');fallback()}})
+   return tail
  }
  return {stop,play}
 }
@@ -620,7 +645,7 @@ const caller=(()=>{
      voice=options.sort((a,b)=>priority(b)-priority(a))[0]
    }catch{}
  }
- function stop(){generation++;deck?.stop();try{synth?.cancel()}catch{}}
+ function stop(){generation++;if(reading)showReading(false);deck?.stop();try{synth?.cancel()}catch{}}
  function unavailable(){
    enabled=false;failed=true;stop();paint();
    notify('Geen spraak beschikbaar. Controleer de '+(english?'Engelse':'Nederlandse')+' stem op je apparaat en tik opnieuw op de luidspreker.')
@@ -630,18 +655,92 @@ const caller=(()=>{
    return new Promise(resolve=>{
      if(!name||!synth){resolve();return}
      let done=false;
-     const finish=()=>{if(!done){done=true;clearTimeout(timer);resolve()}};
+     const finish=(ok=false)=>{if(!done){done=true;clearTimeout(timer);resolve(ok)}};
      const session=generation;
-     const timer=setTimeout(()=>{if(session===generation)try{synth.cancel()}catch{}finish()},3600);
+     const timer=setTimeout(()=>{if(session===generation)try{synth.cancel()}catch{}finish()},reading?6500:3600);
      try{
        const line=new window.SpeechSynthesisUtterance(name+'.');
        if(!voice)pickVoice();
        if(voice)line.voice=voice;
-       line.lang=voice?.lang||'en-GB';line.rate=1;line.pitch=.9;
-       line.onend=finish;line.onerror=finish;
+       line.lang=voice?.lang||(english?'en-GB':'nl-NL');line.rate=reading?.94:1;line.pitch=.9;
+       line.onend=()=>finish(true);line.onerror=()=>finish(false);
        synth.speak(line)
      }catch{finish()}
    })
+ }
+ // A manual readout is independent of the preference for automatic calls.
+ let reading=false;
+ function highlight(i){
+   const old=$('.reading-row');
+   if(old?.classList)old.classList.remove('reading-row');
+   if(i===null)return;
+   const row=$('[data-player="'+i+'"]'),list=$('.roster');
+   if(!row||!list)return;
+   row.classList.add('reading-row');
+   if(list.scrollHeight>list.clientHeight){
+     const box=list.getBoundingClientRect(),target=row.getBoundingClientRect();
+     if(target.top<box.top||target.bottom>box.bottom)
+       list.scrollTop+=target.top-box.top-(list.clientHeight-target.height)/2
+   }
+ }
+ function showReading(active){
+   reading=active;
+   const btn=$('[data-act="standings"]');
+   if(btn){
+     btn.innerHTML=readLabel(active);
+     btn.setAttribute('aria-pressed',String(active))
+   }
+   if(!active)highlight(null)
+ }
+ function cancelReading(){if(reading)stop()}
+ async function standings(){
+   if(reading){stop();return}
+   stop();
+   const session=generation,players=ranking(),end=done()&&s.editing===null;
+   const current=()=>session===generation&&reading;
+   const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+   const native=async text=>{
+     const ok=await playerName(text);
+     if(!ok&&current())throw Error('Missing speech')
+   };
+   const recorded=async(ids,text,total=false)=>{
+     if(!deck)return native(text);
+     let failed=false;
+     await deck.play(ids,null,()=>{failed=true},false,total?'total':'intro');
+     if(failed&&current())await native(text)
+   };
+   showReading(true);
+   try{
+     if(english)await recorded([end?196:195],end?'The final standings':'The current standings');
+     else await native(end?'De eindstand':'De tussenstand');
+     let rank=1;
+     for(let k=0;k<players.length;k++){
+       if(!current())return;
+       const {name,i,total}=players[k];
+       if(k&&players[k-1].total!==total)rank=k+1;
+       const tied=players[k-1]?.total===total||players[k+1]?.total===total;
+       highlight(i);
+       if(english){
+         const title=(tied?'Joint ':'')+'Number '+rank+', '+name;
+         const heard=await playerName(title);
+         if(!current())return;
+         if(!heard)await recorded(i<12?[183+i]:[182,...totalClips(i+1)],'Player '+(i+1));
+         if(!current())return;
+         await recorded(totalClips(total),total+(total===1?' point':' points'),true)
+       }else{
+         await native((tied?'Gedeelde plaats ':'Plaats ')+rank+', '+name);
+         if(!current())return;
+         await pause(450);
+         if(!current())return;
+         await native(total+(total===1?' punt':' punten'))
+       }
+       if(current()&&k+1<players.length)await pause(380)
+     }
+   }catch{
+     if(current())notify('Voorlezen lukt niet. Controleer de stem op je apparaat of kies English Darts.')
+   }finally{
+     if(current())showReading(false)
+   }
  }
  function announce(ids,text,final=false,name=''){
    if(!enabled)return;
@@ -703,7 +802,7 @@ const caller=(()=>{
  }
  if(synth||deck)window.addEventListener('pagehide',stop)
  paint();
- return {hit,result,toggle,stop,language}
+ return {hit,result,toggle,stop,language,standings,cancelReading}
 })();
 function save(){
  let ok=true;try{localStorage.setItem(key,JSON.stringify(s))}catch{ok=false}
@@ -751,14 +850,19 @@ function ranking(){
  return {name,i,history,total}
  }).sort((a,b)=>b.total-a.total||a.i-b.i)
 }
+function readLabel(on){
+ return '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+
+   (on?'<rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/>':'<path d="M3 9h4l5-4v14l-5-4H3Z M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>')+'</svg>'+
+   (on?'Stop':'Stand voorlezen')
+}
 function board(){
  const list=ranking();let rank=1;
  const next=index()+1;
  const upcoming=s.editing===null&&next<s.rounds*s.names.length?'<div class="upcoming"><span>Hierna</span><b>'+esc(s.names[next%s.names.length])+'</b></div>':'';
- return '<section class="card scorecard"><h2>'+icon('trophy')+(done()&&s.editing===null?'Eindstand':'Tussenstand')+'</h2><div class="roster">'+list.map(({name,i,history,total},k)=>{
+ return '<section class="card scorecard"><div class="boardTop"><h2>'+icon('trophy')+(done()&&s.editing===null?'Eindstand':'Tussenstand')+'</h2><button class="readStand" data-act="standings" aria-pressed="false">'+readLabel(false)+'</button></div><div class="roster">'+list.map(({name,i,history,total},k)=>{
  if(k>0&&list[k-1].total!==total)rank=k+1;
  const current=(!done()||s.editing!==null)&&i===index()%s.names.length;
- return '<div class="standing'+(current?' current':'')+'"><span class="rank">'+rank+'.</span>'+avatar(i)+'<div class="player">'+esc(name)+'<span class="small">'+
+ return '<div data-player="'+i+'" class="standing'+(current?' current':'')+'"><span class="rank">'+rank+'.</span>'+avatar(i)+'<div class="player">'+esc(name)+'<span class="small">'+
  (current?(s.editing!==null?'Score aanpassen':'Aan de beurt · live'):history.length+' van '+s.rounds+' gespeeld')+'</span></div><span class="points">'+total+'</span>'+
  button('expand:'+i,icon(expanded===i?'x':'edit'),'square edit','Scores van '+name+' bekijken en aanpassen',history.length===0||s.editing!==null)+'</div>'+
  (expanded===i?'<div class="mini">'+history.map(t=>button('edit:'+t.j,'<span>Ronde '+round(t.j)+'</span> '+t.value+' '+icon('edit'))).join('')+'</div>':'')
@@ -829,7 +933,7 @@ function submit(){
  expanded=null;refresh(true)
 }
 app.addEventListener('input',e=>{
- const field=e.target;
+ const field=e.target;caller.cancelReading();
  if(field.matches('[data-i]')){$('[data-i="0"]').setCustomValidity('');field.setCustomValidity('');s.names[Number(field.dataset.i)]=field.value}
  else if(field.id==='manual'){active().manual=field.value;update()}
  save()
@@ -845,6 +949,8 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button[data-act]');if(!b||b.disabled)return;
  const [action,arg]=b.dataset.act.split(':'),k=Number(arg),d=active();
  if(modal.open)modal.close();
+ if(action==='standings'){caller.standings();return}
+ caller.cancelReading();
  const before=score(d);
  switch(action){
  case 'flip':
@@ -853,7 +959,7 @@ document.addEventListener('click',e=>{
    play();return;
  case 'caller':caller.toggle();return;
  case 'dutch':case 'english':caller.language(action==='english');return;
- case 'rules':popup('Spelregels','<p>Iedere speler krijgt per ronde één beurt met 30 schijven. Speel de overgebleven schijven nog maximaal twee keer.</p><p><b>Tik op het vak</b> waar de schijf in valt. Vanaf de speelzijde zie je 1, 3, 4, 2. Zit je achter de bak? Tik op <b>Draai bak</b> voor 2, 4, 3, 1. Je score blijft gelijk. Met de min haal je een schijf weg.</p><p>Een set van één schijf in elk vak telt voor <b>20 punten</b>. Met “+ Set” tel je die in één keer. Losse schijven tellen voor de waarde van hun vak.</p><p>Al 148 punten na één of twee worpen? Speel dan respectievelijk twee of één bonusschijf en tel de extra punten erbij.</p><p>De omroeper noemt de vakwaarde en bij elke gepasseerde 20 punten ook je beurtscore. Na je beurt hoor je je naam en score. Kies Nederlands of English Darts om een voorbeeld te horen. De Engelse scores zijn vooraf ingesproken met Piper. Voor de spelersnamen gebruikt de app de stem van je apparaat. Met de luidspreker zet je de stem aan of uit.</p><p>Je kunt ook direct een totaalscore invullen. Via het potlood in de stand kun je eerdere beurten aanpassen.</p><details class="voiceCredit"><summary>English Darts · stem en licentie</summary><p>Scores 0–156 en “Game on!” zijn gemaakt met <a href="https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_GB/northern_english_male/medium/MODEL_CARD" target="_blank" rel="noopener">Piper Northern English Male</a> (Rhasspy). Trainingsdata <a href="https://www.openslr.org/83/" target="_blank" rel="noopener">OpenSLR 83</a> © 2018, 2019 Google, Inc. De opnamen zijn synthetisch, met aangepaste toonhoogte, timing en galm. De audiobestanden zijn beschikbaar onder <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p></details>',button('close','Begrepen','primary'));return;
+ case 'rules':popup('Spelregels','<p>Iedere speler krijgt per ronde één beurt met 30 schijven. Speel de overgebleven schijven nog maximaal twee keer.</p><p><b>Tik op het vak</b> waar de schijf in valt. Vanaf de speelzijde zie je 1, 3, 4, 2. Zit je achter de bak? Tik op <b>Draai bak</b> voor 2, 4, 3, 1. Je score blijft gelijk. Met de min haal je een schijf weg.</p><p>Een set van één schijf in elk vak telt voor <b>20 punten</b>. Met “+ Set” tel je die in één keer. Losse schijven tellen voor de waarde van hun vak.</p><p>Al 148 punten na één of twee worpen? Speel dan respectievelijk twee of één bonusschijf en tel de extra punten erbij.</p><p>De omroeper noemt de vakwaarde en bij elke gepasseerde 20 punten ook je beurtscore. Na je beurt hoor je je naam en score. Kies Nederlands of English Darts om een voorbeeld te horen. De Engelse scores zijn vooraf ingesproken met Piper. Voor de spelersnamen gebruikt de app de stem van je apparaat. Met de luidspreker zet je de automatische omroeper aan of uit. Met <b>Stand voorlezen</b> hoor je de ranglijst inclusief de huidige beurt. Tik op Stop om te onderbreken.</p><p>Je kunt ook direct een totaalscore invullen. Via het potlood in de stand kun je eerdere beurten aanpassen.</p><details class="voiceCredit"><summary>English Darts · stem en licentie</summary><p>De Engelse scores en de aankondigingen van de stand zijn gemaakt met <a href="https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_GB/northern_english_male/medium/MODEL_CARD" target="_blank" rel="noopener">Piper Northern English Male</a> (Rhasspy). Trainingsdata <a href="https://www.openslr.org/83/" target="_blank" rel="noopener">OpenSLR 83</a> © 2018, 2019 Google, Inc. De opnamen zijn synthetisch, met aangepaste toonhoogte, timing en galm. De audiobestanden zijn beschikbaar onder <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p></details>',button('close','Begrepen','primary'));return;
  case 'add':s.names.push('');refresh();focusName(s.names.length-1);return;
  case 'remove':if(s.names.length>1)s.names.splice(k,1);refresh();return;
  case 'more':case 'less':s.rounds=Math.max(1,Math.min(99,s.rounds+(action==='more'?1:-1)));refresh();return;
