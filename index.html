@@ -350,6 +350,20 @@ h2 .icon{width:21px}
  .wrap header{gap:4px;margin-inline:0}
  .brand{font-size:.875rem}
 }
+
+.modeBar{display:flex;align-items:stretch;gap:12px;margin-bottom:16px}
+.modeBar .tabs{margin:0;flex:1}
+.flip{color:var(--green);background:#fff;border:1px solid #b9d1c5;font-size:.96rem;gap:7px;padding:0 15px}
+.flip[aria-pressed=true]{background:#e2f2e7;border-color:#76aa91}
+.flip .icon{width:20px;height:20px}
+@media(min-width:900px) and (orientation:landscape){.modeBar{margin-bottom:clamp(12px,2vh,22px)}}
+@media(min-width:900px) and (orientation:landscape) and (max-height:690px){.modeBar{margin-bottom:10px}}
+@media(max-width:489px){
+ .modeBar{gap:7px}
+ .flip{padding:0;width:46px;flex-shrink:0}
+ .flip span{display:none}
+ .modeBar .tabs button{font-size:.84rem;line-height:1.15;padding-inline:3px}
+}
 </style>
 </head>
 <body>
@@ -424,6 +438,7 @@ h2 .icon{width:21px}
 'use strict';
 const $=s=>document.querySelector(s),app=$('#app'),modal=$('#modal');
 const paths={
+ flip:'<path d="M3 9a9 9 0 0 1 15-4l3 3m0-6v6h-6M21 15a9 9 0 0 1-15 4l-3-3m0 6v-6h6"/><path d="M7 12h.1M10.3 12h.1M13.6 12h.1M17 12h.1"/>',
  users:'<circle cx="9" cy="7" r="4"/><path d="M2 21v-2a6 5 0 0 1 6-5h2a6 5 0 0 1 6 5v2m0-18a4 4 0 0 1 0 8m2 3a5 5 0 0 1 4 5v2"/>',
  plus:'<path d="M5 12h14M12 5v14"/>',minus:'<path d="M5 12h14"/>',x:'<path d="m6 6 12 12M6 18 18 6"/>',
  rounds:'<path d="M3 11a9 9 0 0 1 15-6l3 3m0-6v6h-6m6 5a9 9 0 0 1-15 6l-3-3m0 6v-6h6"/>',
@@ -440,6 +455,10 @@ const avatar=i=>'<span class="avatar a'+i%5+'">'+(s.started?esc(Array.from(s.nam
 const key='familie-de-bruin.sjoelen.v1',values=[2,3,4,1];
 // Keep v1 storage indices stable for in-progress games and saved turns.
 const gateOrder=[1,3,4,2].map(value=>values.indexOf(value));
+const viewKey=key+'.view';
+let fromBehind=false;
+try{fromBehind=localStorage.getItem(viewKey)==='behind'}catch{}
+const visibleGates=()=>fromBehind?[...gateOrder].reverse():gateOrder;
 const fresh=()=>({mode:'gates',counts:[0,0,0,0],manual:'',bonus:0});
 const initial=(names=['',''],rounds=3)=>({names,rounds,started:false,turns:[],draft:fresh(),editing:null});
 let s=initial(),expanded=null;
@@ -617,9 +636,10 @@ function board(){
 function play(){
  const d=active(),i=index(),editing=s.editing!==null,manual=d.mode==='manual',last=i===s.rounds*s.names.length-1;
  app.innerHTML='<section class="card"><div class="turn"><div><div class="eyebrow">'+(editing?'Aanpassen · ':'')+'Ronde '+round(i)+' van '+s.rounds+'</div><h1>'+esc(s.names[i%s.names.length])+'</h1></div><div class="stat" aria-live="polite"><b id="score">0</b> punten</div></div>'+
- '<div class="play"><div class="tabs"><button data-act="gates" aria-pressed="'+!manual+'">Per vak tellen</button><button data-act="manual" aria-pressed="'+manual+'">Totaal invullen</button></div>'+
+ '<div class="play"><div class="modeBar"><div class="tabs"><button data-act="gates" aria-pressed="'+!manual+'">Per vak tellen</button><button data-act="manual" aria-pressed="'+manual+'">Totaal invullen</button></div>'+
+ (manual?'':'<button class="flip" data-act="flip" aria-label="Draai bak" aria-pressed="'+fromBehind+'" title="'+(fromBehind?'Terug naar de speelzijde':'Bekijk de bak van achteren')+'">'+icon('flip')+'<span>Draai bak</span></button>')+'</div>'+
  (manual?'<input id="manual" class="manual" aria-label="Punten" placeholder="0 – 156" type="text" inputmode="numeric" maxlength="3" autocomplete="off" value="'+esc(d.manual)+'"><p class="center info">Vul de score van deze beurt in.</p>':
- '<div class="gates">'+gateOrder.map(k=>{const v=values[k];return '<div class="gate">'+button('plus:'+k,'<span class="wood">'+v+'</span><strong id="c'+k+'">'+d.counts[k]+'</strong>'+icon('plus'),'plus','Schijf erbij in vak '+v)+button('minus:'+k,icon('minus'),'minus','Schijf eraf in vak '+v)+'</div>'}).join('')+'</div>'+
+ '<div class="gates">'+visibleGates().map(k=>{const v=values[k];return '<div class="gate">'+button('plus:'+k,'<span class="wood">'+v+'</span><strong id="c'+k+'">'+d.counts[k]+'</strong>'+icon('plus'),'plus','Schijf erbij in vak '+v)+button('minus:'+k,icon('minus'),'minus','Schijf eraf in vak '+v)+'</div>'}).join('')+'</div>'+
  '<div class="line info"><div><b id="used"></b><span id="sets" class="small"></span></div><div class="tools">'+button('set',icon('plus')+'Set (20)','subtle','Volledige set erbij')+button('clear',icon('undo'),'square subtle','Alle schijven van deze beurt wissen')+'</div></div><div id="bonus"></div>')+
  '<div id="notice" role="status" class="notice"></div>'+button('submit',icon('save')+(editing?'Wijziging opslaan':last?'Eindstand bekijken':s.names.length===1?'Volgende ronde':'Volgende speler'),'primary')+
  (editing?button('cancelEdit','Annuleren','end'):'')+'</div></section><div id="live"></div>'+
@@ -696,9 +716,13 @@ document.addEventListener('click',e=>{
  if(modal.open)modal.close();
  const before=score(d);
  switch(action){
+ case 'flip':
+   fromBehind=!fromBehind;
+   try{localStorage.setItem(viewKey,fromBehind?'behind':'front')}catch{}
+   play();return;
  case 'caller':caller.toggle();return;
  case 'dutch':case 'english':caller.language(action==='english');return;
- case 'rules':popup('Spelregels','<p>Iedere speler krijgt per ronde één beurt met 30 schijven. Speel de overgebleven schijven nog maximaal twee keer.</p><p><b>Tik op de vakken 1, 3, 4 en 2</b> in dezelfde volgorde als op de bak. Met de min haal je een schijf weg.</p><p>Een set van één schijf in elk vak telt voor <b>20 punten</b>. Met “+ Set” tel je die in één keer. Losse schijven tellen voor de waarde van hun vak.</p><p>Al 148 punten na één of twee worpen? Speel dan respectievelijk twee of één bonusschijf en tel de extra punten erbij.</p><p>De omroeper noemt de vakwaarde en bij elke gepasseerde 20 punten ook je beurtscore. Na je beurt hoor je je naam en score. Kies Nederlands of English Darts om een voorbeeld te horen. Met de luidspreker zet je de stem aan of uit.</p><p>Je kunt ook direct een totaalscore invullen. Via het potlood in de stand kun je eerdere beurten aanpassen.</p>',button('close','Begrepen','primary'));return;
+ case 'rules':popup('Spelregels','<p>Iedere speler krijgt per ronde één beurt met 30 schijven. Speel de overgebleven schijven nog maximaal twee keer.</p><p><b>Tik op het vak</b> waar de schijf in valt. Vanaf de speelzijde zie je 1, 3, 4, 2. Zit je achter de bak? Tik op <b>Draai bak</b> voor 2, 4, 3, 1. Je score blijft gelijk. Met de min haal je een schijf weg.</p><p>Een set van één schijf in elk vak telt voor <b>20 punten</b>. Met “+ Set” tel je die in één keer. Losse schijven tellen voor de waarde van hun vak.</p><p>Al 148 punten na één of twee worpen? Speel dan respectievelijk twee of één bonusschijf en tel de extra punten erbij.</p><p>De omroeper noemt de vakwaarde en bij elke gepasseerde 20 punten ook je beurtscore. Na je beurt hoor je je naam en score. Kies Nederlands of English Darts om een voorbeeld te horen. Met de luidspreker zet je de stem aan of uit.</p><p>Je kunt ook direct een totaalscore invullen. Via het potlood in de stand kun je eerdere beurten aanpassen.</p>',button('close','Begrepen','primary'));return;
  case 'add':s.names.push('');refresh();focusName(s.names.length-1);return;
  case 'remove':if(s.names.length>1)s.names.splice(k,1);refresh();return;
  case 'more':case 'less':s.rounds=Math.max(1,Math.min(99,s.rounds+(action==='more'?1:-1)));refresh();return;
