@@ -309,6 +309,21 @@ h2 .icon{width:21px}
  #players{margin-block:7px 5px}
  #setup::after{margin:12px 0}
 }
+#caller{margin-left:auto;border:1px solid #ced8ce;border-radius:28px;background:#fffefaab;color:var(--muted);font-size:.94rem}
+#caller[aria-pressed=true]{color:#075b45;border-color:#aacbb9;background:#e4f2e8}
+#caller .icon{width:20px;height:20px}
+#callerMessage:not(:empty){position:fixed;z-index:5;top:calc(68px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;max-width:min(440px,92vw);background:var(--ink);color:white;box-shadow:0 6px 22px #143e3422;border-radius:15px;line-height:1.45;padding:13px 18px;font-size:.95rem;pointer-events:none}
+.wide-reset+#caller{margin-left:0}
+@media(max-width:620px){
+ header{gap:7px}
+ #caller{padding:0;min-width:44px;width:44px;flex-shrink:0}
+ #caller span{display:none}
+}
+@media(max-width:370px){
+ .brand{gap:4px;line-height:1.15}
+ .brand svg{flex-shrink:0;width:29px}
+ .rules{padding:0 9px}
+}
 </style>
 </head>
 <body>
@@ -317,8 +332,10 @@ h2 .icon{width:21px}
 <div class="brand"><svg aria-hidden="true" width="43" height="41" viewBox="0 0 48 44" stroke="#15493a" stroke-width="2.3" stroke-linejoin="round">
 <g transform="translate(2 9) rotate(7 20 20)"><path fill="#d08a3b" d="M1 15h31v7a15.5 7 0 0 1-31 0Z"/><ellipse fill="#ffce76" cx="16.5" cy="15" rx="15.5" ry="7"/></g>
 <g transform="translate(10 0) rotate(-12 16 15)"><path fill="#d08a3b" d="M1 11h32v7a16 7 0 0 1-32 0Z"/><ellipse fill="#ffda8a" cx="17" cy="11" rx="16" ry="7"/><ellipse fill="none" stroke="#dc9749" stroke-width="1.5" cx="17" cy="11" rx="10" ry="3.6"/></g></svg>Familie de Bruin</div>
+<button id="caller" type="button" aria-label="Omroeper" data-act="caller"></button>
 <button class="rules" data-act="rules"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg>Spelregels</button>
 </header>
+<div role="status" id="callerMessage"></div>
 <main id="app"></main><footer id="saved"></footer>
 </div>
 <dialog id="modal" aria-labelledby="modalTitle"></dialog>
@@ -396,6 +413,87 @@ const fresh=()=>({mode:'gates',counts:[0,0,0,0],manual:'',bonus:0});
 const initial=(names=['',''],rounds=3)=>({names,rounds,started:false,turns:[],draft:fresh(),editing:null});
 let s=initial(),expanded=null;
 try{const old=JSON.parse(localStorage.getItem(key));if(old&&old.names?.length&&old.draft)s=old}catch{}
+// The caller has its own preference. The saved game format stays unchanged.
+const callerKey=key+'.caller';
+const numbers=['nul','één','twee','drie','vier','vijf','zes','zeven','acht','negen','tien','elf','twaalf','dertien','veertien','vijftien','zestien','zeventien','achttien','negentien'];
+function spokenNumber(n){
+ if(n<20)return numbers[n];
+ if(n>=100)return 'honderd'+(n>100?spokenNumber(n-100):'');
+ const units=n%10;
+ const tens=['','','twintig','dertig','veertig','vijftig','zestig','zeventig','tachtig','negentig'][Math.floor(n/10)];
+ return (units?numbers[units].replace('één','een')+([2,3].includes(units)?'ën':'en'):'')+tens
+}
+function spokenPoints(n){return spokenNumber(n)+(n===1?' punt!':' punten!')}
+function scoreCall(before,after,hit){
+ if(after<=before)return '';
+ const milestone=Math.floor(after/20)>Math.floor(before/20);
+ if(milestone&&hit===after)return spokenPoints(after);
+ return spokenNumber(hit)+'!'+(milestone?' '+spokenPoints(after):'')
+}
+const caller=(()=>{
+ const control=$('#caller'),message=$('#callerMessage');
+ let synth,enabled=true,noticeTimer,voice;
+ try{enabled=localStorage.getItem(callerKey)!=='off'}catch{}
+ try{if(typeof window.SpeechSynthesisUtterance==='function')synth=window.speechSynthesis}catch{}
+ const loud='<path d="M3 9h4l5-4v14l-5-4H3Z"/><path d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>';
+ const quiet='<path d="M3 9h4l5-4v14l-5-4H3Z"/><path d="m16 9 6 6m0-6-6 6"/>';
+ function paint(){
+   const on=!!synth&&enabled;
+   control.setAttribute('aria-pressed',String(on));
+   control.title=on?'Omroeper uitzetten':'Omroeper aanzetten';
+   control.innerHTML='<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+(on?loud:quiet)+'</svg><span>Omroeper '+(on?'aan':'uit')+'</span>'
+ }
+ function notify(text){
+   clearTimeout(noticeTimer);message.textContent=text;
+   if(text)noticeTimer=setTimeout(()=>{message.textContent=''},5800)
+ }
+ function pickVoice(){
+   try{
+     const options=synth.getVoices().filter(v=>/^nl([-_]|$)/i.test(v.lang));
+     const priority=v=>(v.localService?4:0)+(/^nl[-_]NL$/i.test(v.lang)?2:0)+(v.default?1:0);
+     voice=options.sort((a,b)=>priority(b)-priority(a))[0]
+   }catch{}
+ }
+ function stop(){try{synth?.cancel()}catch{}}
+ function unavailable(){
+   enabled=false;stop();paint();
+   notify('Geen spraak beschikbaar. Controleer de Nederlandse stem op je apparaat en tik opnieuw op de luidspreker.')
+ }
+ function say(text,final=false){
+   if(!enabled||!synth||!text)return;
+   try{
+     if(!voice)pickVoice();
+     const line=new window.SpeechSynthesisUtterance(text);
+     line.lang=voice?.lang||'nl-NL';
+     if(voice)line.voice=voice;
+     line.pitch=final?0.83:0.92;
+     line.rate=final?0.96:1.16;
+     line.volume=1;
+     line.onerror=e=>{
+       if(!enabled||['canceled','interrupted'].includes(e.error))return;
+       unavailable()
+     };
+     // Don't leave a string of old taps waiting behind a finished turn.
+     if(final&&synth.pending)stop();
+     if(synth.paused)synth.resume();
+     synth.speak(line)
+   }catch{unavailable()}
+ }
+ function toggle(){
+   if(!synth){unavailable();return}
+   enabled=!enabled;
+   try{localStorage.setItem(callerKey,enabled?'on':'off')}catch{}
+   notify('');paint();
+   if(enabled)say('Omroeper aan!');else stop()
+ }
+ if(synth){
+   pickVoice();
+   synth.addEventListener?.('voiceschanged',pickVoice);
+   window.addEventListener('pagehide',stop)
+ }
+ paint();
+ return {say,toggle,stop}
+})();
 function save(){
  let ok=true;try{localStorage.setItem(key,JSON.stringify(s))}catch{ok=false}
  $('#saved').innerHTML=ok?icon('save')+'Automatisch opgeslagen op dit apparaat':'Opslaan lukt niet. Houd deze pagina open.';
@@ -502,14 +600,20 @@ function refresh(top=false){
  save();
  app.className=!s.started?'lobby':done()&&s.editing===null?'results':'match';
  $('.wide-reset')?.remove();
- if(app.className==='match'&&s.editing===null)$('.rules').insertAdjacentHTML('beforebegin',button('reset',icon('rounds')+'Nieuw spel','wide-reset'));
+ if(app.className==='match'&&s.editing===null)$('#caller').insertAdjacentHTML('beforebegin',button('reset',icon('rounds')+'Nieuw spel','wide-reset'));
  if(!s.started)setup();else if(done()&&s.editing===null)finish();else play();
  if(top)window.scrollTo(0,0)
 }
 function submit(){
  const d=active();if(!valid(d))return;
  if(s.editing!==null){s.turns[s.editing]=d;s.editing=null;delete s.correction}
- else{s.turns.push(d);s.draft=fresh()}
+ else{
+   const name=s.names[s.turns.length%s.names.length];
+   s.turns.push(d);s.draft=fresh();
+   expanded=null;refresh(true);
+   caller.say(name+', '+spokenPoints(score(d)),true);
+   return
+ }
  expanded=null;refresh(true)
 }
 app.addEventListener('input',e=>{
@@ -529,8 +633,10 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button[data-act]');if(!b||b.disabled)return;
  const [action,arg]=b.dataset.act.split(':'),k=Number(arg),d=active();
  if(modal.open)modal.close();
+ const before=score(d);
  switch(action){
- case 'rules':popup('Spelregels','<p>Iedere speler krijgt per ronde één beurt met 30 schijven. Speel de overgebleven schijven nog maximaal twee keer.</p><p><b>Tik op de vakken 1, 3, 4 en 2</b> in dezelfde volgorde als op de bak. Met de min haal je een schijf weg.</p><p>Een set van één schijf in elk vak telt voor <b>20 punten</b>. Met “+ Set” tel je die in één keer. Losse schijven tellen voor de waarde van hun vak.</p><p>Al 148 punten na één of twee worpen? Speel dan respectievelijk twee of één bonusschijf en tel de extra punten erbij.</p><p>Je kunt ook direct een totaalscore invullen. Via het potlood in de stand kun je eerdere beurten aanpassen.</p>',button('close','Begrepen','primary'));return;
+ case 'caller':caller.toggle();return;
+ case 'rules':popup('Spelregels','<p>Iedere speler krijgt per ronde één beurt met 30 schijven. Speel de overgebleven schijven nog maximaal twee keer.</p><p><b>Tik op de vakken 1, 3, 4 en 2</b> in dezelfde volgorde als op de bak. Met de min haal je een schijf weg.</p><p>Een set van één schijf in elk vak telt voor <b>20 punten</b>. Met “+ Set” tel je die in één keer. Losse schijven tellen voor de waarde van hun vak.</p><p>Al 148 punten na één of twee worpen? Speel dan respectievelijk twee of één bonusschijf en tel de extra punten erbij.</p><p>De omroeper noemt de vakwaarde en bij elke gepasseerde 20 punten ook je beurtscore. Na je beurt hoor je je naam en score. Met de luidspreker zet je de stem aan of uit.</p><p>Je kunt ook direct een totaalscore invullen. Via het potlood in de stand kun je eerdere beurten aanpassen.</p>',button('close','Begrepen','primary'));return;
  case 'add':s.names.push('');refresh();focusName(s.names.length-1);return;
  case 'remove':if(s.names.length>1)s.names.splice(k,1);refresh();return;
  case 'more':case 'less':s.rounds=Math.max(1,Math.min(99,s.rounds+(action==='more'?1:-1)));refresh();return;
@@ -547,10 +653,15 @@ document.addEventListener('click',e=>{
  case 'edit':s.editing=k;s.correction=JSON.parse(JSON.stringify(s.turns[k]));expanded=null;refresh(true);return;
  case 'cancelEdit':s.editing=null;delete s.correction;refresh(true);return;
  case 'reset':confirmAction('Nieuw spel?','De huidige scores gaan verloren. De spelers en het aantal rondes blijven ingevuld.','setup','Nieuw spel',true);return;
- case 'setup':case 'again':s=initial(s.names,s.rounds);s.started=action==='again';expanded=null;refresh(true);return;
+ case 'setup':case 'again':caller.stop();s=initial(s.names,s.rounds);s.started=action==='again';expanded=null;refresh(true);return;
  default:return
  }
- save();update()
+ save();update();
+ if(s.editing!==null)return;
+ if(action==='plus'||action==='set'||action==='bonusMore'){
+   const hit=action==='set'?20:action==='bonusMore'?1:values[k];
+   caller.say(scoreCall(before,score(d),hit))
+ }else if(score(d)<before)caller.stop()
 });
 refresh();
 </script>
