@@ -546,7 +546,8 @@ function makeDeck(indicator){
    }
    load(0).catch(()=>{});
  }
- function play(ids,lead,fallback){
+ function play(ids,lead,fallback,final){
+   const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
    const stamp=epoch;
    try{prepare()}catch{fallback();return}
    const sounds=ids.map(id=>{
@@ -564,17 +565,25 @@ function makeDeck(indicator){
        if(ctx.state==='interrupted'||ctx.state==='suspended')unlock=ctx.resume();
        await Promise.race([unlock,new Promise((_,fail)=>setTimeout(()=>fail(Error('Audio suspended')),2000))])
      }
-     for(const clip of clips){
+     for(const [index,clip] of clips.entries()){
+       const isTotal=(final&&ids[index]!==157)||index>0;
+       const isSet=ids[index]===20;
+       const rate=isTotal||isSet?0.90:1;
+       if(isTotal)await wait(lead?600:400);
        if(stamp!==epoch)return;
        const src=ctx.createBufferSource();
-       playing=src;src.buffer=clip.buffer;src.connect(ctx.destination);
+       playing=src;src.buffer=clip.buffer;src.playbackRate.value=rate;src.connect(ctx.destination);
        indicator.classList.add('calling');
        await new Promise((resolve,reject)=>{
-         const timer=setTimeout(()=>{if(stamp===epoch){try{src.stop()}catch{}}reject(Error('Audio timeout'))},clip.duration*1000+2200);
+         const timer=setTimeout(()=>{if(stamp===epoch){try{src.stop()}catch{}}reject(Error('Audio timeout'))},clip.duration*1000/rate+2200);
          src.onended=()=>{clearTimeout(timer);src.disconnect();resolve()};
          src.start(0,clip.start,clip.duration)
        });
-       if(stamp===epoch){playing=null;indicator.classList.remove('calling')}
+       if(stamp===epoch){
+         playing=null;indicator.classList.remove('calling');
+         if(isTotal)await wait(350);
+         else if(isSet&&clips.length===1)await wait(250)
+       }
      }
    }).catch(()=>{if(stamp===epoch){indicator.classList.remove('calling');fallback()}})
  }
@@ -636,12 +645,13 @@ const caller=(()=>{
  }
  function announce(ids,text,final=false,name=''){
    if(!enabled)return;
-   if(!english||!deck){say(text,final);return}
+   const measured=ids[0]===20||ids.length>1;
+   if(!english||!deck){say(text,final,measured);return}
    if(final)stop();
    deck.play(ids,name?()=>playerName(name):null,()=>{
-     if(synth)say(name?spokenPoints(ids[0],true):text,final);
+     if(synth)say(name?spokenPoints(ids[0],true):text,final,measured);
      else unavailable()
-   })
+   },final)
  }
  function hit(before,after,value){
    if(after<=before)return;
@@ -650,7 +660,7 @@ const caller=(()=>{
    announce(ids,scoreCall(before,after,value))
  }
  function result(name,points){announce([points],name+', '+spokenPoints(points,true),true,name)}
- function say(text,final=false){
+ function say(text,final=false,measured=false){
    if(!enabled||!synth||!text)return;
    try{
      if(!voice)pickVoice();
@@ -658,7 +668,7 @@ const caller=(()=>{
      line.lang=voice?.lang||(english?'en-GB':'nl-NL');
      if(voice)line.voice=voice;
      line.pitch=english?(final?0.71:0.82):(final?0.83:0.92);
-     line.rate=final?(english?0.90:0.96):1.16;
+     line.rate=final?(english?0.81:0.86):measured?0.95:1.16;
      line.volume=1;
      if(final&&synth.pending)stop();
      const session=generation;
