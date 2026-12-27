@@ -364,6 +364,9 @@ h2 .icon{width:21px}
  .flip span{display:none}
  .modeBar .tabs button{font-size:.84rem;line-height:1.15;padding-inline:3px}
 }
+#caller.calling{box-shadow:0 0 0 3px #efb857;background:#fff2cf;color:#654415}
+.voiceCredit{font-size:.87rem;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+.voiceCredit a{color:var(--green)}
 </style>
 </head>
 <body>
@@ -495,15 +498,99 @@ function scoreCall(before,after,hit){
  if(milestone&&hit===after)return spokenPoints(after);
  return spokenNumber(hit)+'!'+(milestone?' '+spokenPoints(after):'')
 }
+// Fixed calls only. No player names or game state are sent to the audio host.
+const pack={"banks":[["piper-63d2379009.mp3",3409],["piper-ed119846ed.mp3",5401],["piper-5146b4a01e.mp3",2326],["piper-e83b9668de.mp3",3104],["piper-d001de5b92.mp3",3104]],"clips":[[0,2205,14744],[0,19154,9040],[0,30399,9714],[0,42318,11392],[0,55915,10811],[1,2205,16031],[1,20441,18728],[1,41374,14603],[1,58182,13476],[1,73863,14811],[1,90879,12464],[1,105548,16057],[1,123810,15328],[1,141343,16932],[1,160480,21651],[1,184336,18834],[1,205375,19420],[1,227000,20432],[1,249637,16236],[1,268078,17335],[0,68931,17506],[1,287618,18856],[1,308679,20648],[1,331532,19697],[1,353434,22594],[1,378233,22458],[1,402896,23039],[1,428140,19908],[1,450253,18920],[1,471378,19306],[1,492889,16019],[1,511113,18820],[1,532138,20061],[1,554404,20598],[1,577207,21410],[1,600822,21171],[1,624198,24089],[1,650492,20079],[1,672776,20305],[1,695286,20500],[0,88642,18184],[1,717991,20961],[1,741157,22333],[1,765695,20828],[1,788728,22056],[1,812989,24244],[1,839438,26228],[1,867871,22968],[1,893044,22929],[1,918178,23025],[1,943408,16965],[1,962578,19877],[1,984660,20456],[1,1007321,21319],[1,1030845,26231],[2,2205,26764],[2,31174,26642],[2,60021,20938],[2,83164,19147],[2,104516,20284],[0,109031,19245],[2,127005,23455],[2,152665,21329],[2,176199,22751],[2,201155,22625],[2,225985,25531],[2,253721,33583],[2,289509,22133],[2,313847,23030],[2,339082,23536],[2,364823,19444],[2,386472,20189],[2,408866,21599],[2,432670,21986],[2,456861,22364],[2,481430,24306],[2,507941,25386],[2,535532,22675],[2,560412,21613],[2,584230,23225],[0,130481,15889],[2,609660,19820],[2,631685,19602],[2,653492,18159],[2,673856,19558],[2,695619,19714],[2,717538,21798],[2,741541,18513],[2,762259,18636],[2,783100,17491],[2,802796,17427],[2,822428,18379],[2,843012,19607],[2,864824,19342],[2,886371,22508],[2,911084,24101],[2,937390,24407],[2,964002,20959],[2,987166,17845],[2,1007216,21936],[0,148575,28098],[3,2205,43785],[3,48195,42392],[3,92792,43937],[3,138934,46266],[3,187405,47450],[3,237060,48058],[3,287323,44701],[3,334229,42933],[3,379367,44904],[3,426476,45761],[3,474442,45145],[3,521792,44278],[3,568275,48292],[3,618772,48489],[3,669466,47960],[3,719631,50464],[3,772300,47767],[3,822272,49190],[3,873667,47172],[0,178878,51854],[3,923044,51205],[3,976454,52190],[3,1030849,51711],[3,1084765,51788],[3,1138758,51807],[3,1192770,54752],[3,1249727,50977],[3,1302909,48906],[4,2205,51558],[4,55968,47810],[4,105983,51931],[4,160119,51027],[4,213351,52862],[4,268418,52878],[4,323501,53496],[4,379202,59334],[4,440741,50713],[4,493659,53585],[4,549449,51701],[0,232937,54989],[4,603355,51560],[4,657120,52915],[4,712240,53371],[4,767816,53851],[4,823872,54472],[4,880549,57018],[4,939772,52644],[4,994621,51116],[4,1047942,53070],[4,1103217,45572],[4,1150994,49646],[4,1202845,50915],[4,1255965,50880],[4,1309050,51813],[4,1363068,52325],[4,1417598,64209],[0,290131,21219]]};
+const AudioEngine=typeof window==='undefined'?null:(window.AudioContext||window.webkitAudioContext);
+function makeDeck(indicator){
+ let ctx,playing,epoch=0,tail=Promise.resolve(),unlock=null;
+ const decoded=new Map();
+ function stop(){
+   ++epoch;tail=Promise.resolve();
+   if(playing){try{playing.stop()}catch{}playing=null}
+   indicator.classList.remove('calling')
+ }
+ function load(i){
+   if(decoded.has(i))return decoded.get(i);
+   const [file,first]=pack.banks[i];
+   const p=(async()=>{
+     const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),12000);
+     try{
+       const resp=await fetch('./'+file,{signal:ac.signal});
+       if(!resp.ok)throw Error('Missing audio');
+       const bytes=await resp.arrayBuffer();
+       const buffer=await new Promise((ok,fail)=>ctx.decodeAudioData(bytes,ok,fail));
+       // Compensate for MP3 decoder priming, which varies by browser.
+       const mono=buffer.getChannelData(0);
+       let n=0;
+       while(n<mono.length&&Math.abs(mono[n])<2400/32768)n++;
+       const delay=n/buffer.sampleRate-first/22050;
+       if(delay<-.035||delay>.14)throw Error('Unexpected audio offset');
+       return {buffer,delay}
+     }finally{clearTimeout(timer)}
+   })();
+   decoded.set(i,p);
+   p.catch(()=>decoded.delete(i));
+   return p
+ }
+ // Create and resume audio directly within a tap, before any asynchronous work.
+ function prepare(){
+   if(!ctx||ctx.state==='closed'){
+     ctx=new AudioEngine();decoded.clear();
+     const src=ctx.createBufferSource();
+     src.buffer=ctx.createBuffer(1,1,ctx.sampleRate);
+     src.connect(ctx.destination);src.start()
+   }
+   if(ctx.state!=='running'){
+     unlock=ctx.resume();
+     if(unlock)unlock.catch(()=>{})
+   }
+   load(0).catch(()=>{});
+ }
+ function play(ids,lead,fallback){
+   const stamp=epoch;
+   try{prepare()}catch{fallback();return}
+   const sounds=ids.map(id=>{
+     const [bank,pos,len]=pack.clips[id];
+     return load(bank).then(({buffer,delay})=>({buffer,start:pos/22050+delay,duration:len/22050}))
+   });
+   const ready=Promise.all(sounds);
+   ready.catch(()=>{});
+   const before=lead?lead():Promise.resolve();
+   tail=tail.then(async()=>{
+     await before;
+     if(stamp!==epoch)return;
+     const clips=await ready;
+     if(ctx.state!=='running'){
+       if(ctx.state==='interrupted'||ctx.state==='suspended')unlock=ctx.resume();
+       await Promise.race([unlock,new Promise((_,fail)=>setTimeout(()=>fail(Error('Audio suspended')),2000))])
+     }
+     for(const clip of clips){
+       if(stamp!==epoch)return;
+       const src=ctx.createBufferSource();
+       playing=src;src.buffer=clip.buffer;src.connect(ctx.destination);
+       indicator.classList.add('calling');
+       await new Promise((resolve,reject)=>{
+         const timer=setTimeout(()=>{if(stamp===epoch){try{src.stop()}catch{}}reject(Error('Audio timeout'))},clip.duration*1000+2200);
+         src.onended=()=>{clearTimeout(timer);src.disconnect();resolve()};
+         src.start(0,clip.start,clip.duration)
+       });
+       if(stamp===epoch){playing=null;indicator.classList.remove('calling')}
+     }
+   }).catch(()=>{if(stamp===epoch){indicator.classList.remove('calling');fallback()}})
+ }
+ return {stop,play}
+}
+
 const caller=(()=>{
  const control=$('#caller'),message=$('#callerMessage');
+ const deck=AudioEngine?makeDeck(control):null;
  let synth,enabled=true,failed=false,noticeTimer,voice,generation=0;
  try{enabled=localStorage.getItem(callerKey)!=='off'}catch{}
  try{if(typeof window.SpeechSynthesisUtterance==='function')synth=window.speechSynthesis}catch{}
  const loud='<path d="M3 9h4l5-4v14l-5-4H3Z"/><path d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>';
  const quiet='<path d="M3 9h4l5-4v14l-5-4H3Z"/><path d="m16 9 6 6m0-6-6 6"/>';
  function paint(){
-   const on=!!synth&&enabled;
+   const on=!!(synth||(english&&deck))&&enabled;
    $('#dutch').setAttribute('aria-pressed',String(!english));
    $('#english').setAttribute('aria-pressed',String(english));
    control.setAttribute('aria-pressed',String(on));
@@ -524,11 +611,45 @@ const caller=(()=>{
      voice=options.sort((a,b)=>priority(b)-priority(a))[0]
    }catch{}
  }
- function stop(){generation++;try{synth?.cancel()}catch{}}
+ function stop(){generation++;deck?.stop();try{synth?.cancel()}catch{}}
  function unavailable(){
    enabled=false;failed=true;stop();paint();
    notify('Geen spraak beschikbaar. Controleer de '+(english?'Engelse':'Nederlandse')+' stem op je apparaat en tik opnieuw op de luidspreker.')
  }
+ // Names remain dynamic. A missing system voice must never block a recorded score.
+ function playerName(name){
+   return new Promise(resolve=>{
+     if(!name||!synth){resolve();return}
+     let done=false;
+     const finish=()=>{if(!done){done=true;clearTimeout(timer);resolve()}};
+     const session=generation;
+     const timer=setTimeout(()=>{if(session===generation)try{synth.cancel()}catch{}finish()},3600);
+     try{
+       const line=new window.SpeechSynthesisUtterance(name+'.');
+       if(!voice)pickVoice();
+       if(voice)line.voice=voice;
+       line.lang=voice?.lang||'en-GB';line.rate=1;line.pitch=.9;
+       line.onend=finish;line.onerror=finish;
+       synth.speak(line)
+     }catch{finish()}
+   })
+ }
+ function announce(ids,text,final=false,name=''){
+   if(!enabled)return;
+   if(!english||!deck){say(text,final);return}
+   if(final)stop();
+   deck.play(ids,name?()=>playerName(name):null,()=>{
+     if(synth)say(name?spokenPoints(ids[0],true):text,final);
+     else unavailable()
+   })
+ }
+ function hit(before,after,value){
+   if(after<=before)return;
+   const ids=[value];
+   if(after!==value&&Math.floor(after/20)>Math.floor(before/20))ids.push(after);
+   announce(ids,scoreCall(before,after,value))
+ }
+ function result(name,points){announce([points],name+', '+spokenPoints(points,true),true,name)}
  function say(text,final=false){
    if(!enabled||!synth||!text)return;
    try{
@@ -556,23 +677,23 @@ const caller=(()=>{
    try{localStorage.setItem(languageKey,en?'en':'nl')}catch{}
    voice=undefined;
    pickVoice();paint();notify('');
-   if(!synth){unavailable();return}
-   if(enabled)say(spokenPoints(140,true),true)
+   if(!synth&&!(english&&deck)){unavailable();return}
+   if(enabled)announce([140],spokenPoints(140,true),true)
  }
  function toggle(){
-   if(!synth){unavailable();return}
+   if(!synth&&!(english&&deck)){unavailable();return}
    enabled=!enabled;failed=false;
    try{localStorage.setItem(callerKey,enabled?'on':'off')}catch{}
    notify('');paint();
-   if(enabled)say(english?'Game on!':'Omroeper aan!');else stop()
+   if(enabled)announce([157],english?'Game on!':'Omroeper aan!',true);else stop()
  }
  if(synth){
    pickVoice();
    synth.addEventListener?.('voiceschanged',pickVoice);
-   window.addEventListener('pagehide',stop)
  }
+ if(synth||deck)window.addEventListener('pagehide',stop)
  paint();
- return {say,toggle,stop,language}
+ return {hit,result,toggle,stop,language}
 })();
 function save(){
  let ok=true;try{localStorage.setItem(key,JSON.stringify(s))}catch{ok=false}
@@ -692,7 +813,7 @@ function submit(){
    const name=s.names[s.turns.length%s.names.length];
    s.turns.push(d);s.draft=fresh();
    expanded=null;refresh(true);
-   caller.say(name+', '+spokenPoints(score(d),true),true);
+   caller.result(name,score(d));
    return
  }
  expanded=null;refresh(true)
@@ -722,7 +843,7 @@ document.addEventListener('click',e=>{
    play();return;
  case 'caller':caller.toggle();return;
  case 'dutch':case 'english':caller.language(action==='english');return;
- case 'rules':popup('Spelregels','<p>Iedere speler krijgt per ronde één beurt met 30 schijven. Speel de overgebleven schijven nog maximaal twee keer.</p><p><b>Tik op het vak</b> waar de schijf in valt. Vanaf de speelzijde zie je 1, 3, 4, 2. Zit je achter de bak? Tik op <b>Draai bak</b> voor 2, 4, 3, 1. Je score blijft gelijk. Met de min haal je een schijf weg.</p><p>Een set van één schijf in elk vak telt voor <b>20 punten</b>. Met “+ Set” tel je die in één keer. Losse schijven tellen voor de waarde van hun vak.</p><p>Al 148 punten na één of twee worpen? Speel dan respectievelijk twee of één bonusschijf en tel de extra punten erbij.</p><p>De omroeper noemt de vakwaarde en bij elke gepasseerde 20 punten ook je beurtscore. Na je beurt hoor je je naam en score. Kies Nederlands of English Darts om een voorbeeld te horen. Met de luidspreker zet je de stem aan of uit.</p><p>Je kunt ook direct een totaalscore invullen. Via het potlood in de stand kun je eerdere beurten aanpassen.</p>',button('close','Begrepen','primary'));return;
+ case 'rules':popup('Spelregels','<p>Iedere speler krijgt per ronde één beurt met 30 schijven. Speel de overgebleven schijven nog maximaal twee keer.</p><p><b>Tik op het vak</b> waar de schijf in valt. Vanaf de speelzijde zie je 1, 3, 4, 2. Zit je achter de bak? Tik op <b>Draai bak</b> voor 2, 4, 3, 1. Je score blijft gelijk. Met de min haal je een schijf weg.</p><p>Een set van één schijf in elk vak telt voor <b>20 punten</b>. Met “+ Set” tel je die in één keer. Losse schijven tellen voor de waarde van hun vak.</p><p>Al 148 punten na één of twee worpen? Speel dan respectievelijk twee of één bonusschijf en tel de extra punten erbij.</p><p>De omroeper noemt de vakwaarde en bij elke gepasseerde 20 punten ook je beurtscore. Na je beurt hoor je je naam en score. Kies Nederlands of English Darts om een voorbeeld te horen. De Engelse scores zijn vooraf ingesproken met Piper. Voor de spelersnamen gebruikt de app de stem van je apparaat. Met de luidspreker zet je de stem aan of uit.</p><p>Je kunt ook direct een totaalscore invullen. Via het potlood in de stand kun je eerdere beurten aanpassen.</p><details class="voiceCredit"><summary>English Darts · stem en licentie</summary><p>Scores 0–156 en “Game on!” zijn gemaakt met <a href="https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_GB/northern_english_male/medium/MODEL_CARD" target="_blank" rel="noopener">Piper Northern English Male</a> (Rhasspy). Trainingsdata <a href="https://www.openslr.org/83/" target="_blank" rel="noopener">OpenSLR 83</a> © 2018, 2019 Google, Inc. De opnamen zijn synthetisch, met aangepaste toonhoogte, timing en galm. De audiobestanden zijn beschikbaar onder <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p></details>',button('close','Begrepen','primary'));return;
  case 'add':s.names.push('');refresh();focusName(s.names.length-1);return;
  case 'remove':if(s.names.length>1)s.names.splice(k,1);refresh();return;
  case 'more':case 'less':s.rounds=Math.max(1,Math.min(99,s.rounds+(action==='more'?1:-1)));refresh();return;
@@ -746,7 +867,7 @@ document.addEventListener('click',e=>{
  if(s.editing!==null)return;
  if(action==='plus'||action==='set'||action==='bonusMore'){
    const hit=action==='set'?20:action==='bonusMore'?1:values[k];
-   caller.say(scoreCall(before,score(d),hit))
+   caller.hit(before,score(d),hit)
  }else if(score(d)<before)caller.stop()
 });
 refresh();
