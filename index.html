@@ -309,11 +309,11 @@ h2 .icon{width:21px}
  #players{margin-block:7px 5px}
  #setup::after{margin:12px 0}
 }
-#caller{margin-left:auto;border:1px solid #ced8ce;border-radius:28px;background:#fffefaab;color:var(--muted);font-size:.94rem}
+#caller{border:1px solid #ced8ce;border-radius:28px;background:#fffefaab;color:var(--muted);font-size:.94rem}
 #caller[aria-pressed=true]{color:#075b45;border-color:#aacbb9;background:#e4f2e8}
 #caller .icon{width:20px;height:20px}
 #callerMessage:not(:empty){position:fixed;z-index:5;top:calc(68px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;max-width:min(440px,92vw);background:var(--ink);color:white;box-shadow:0 6px 22px #143e3422;border-radius:15px;line-height:1.45;padding:13px 18px;font-size:.95rem;pointer-events:none}
-.wide-reset+#caller{margin-left:0}
+.wide-reset+#audioTools{margin-left:0}
 @media(max-width:620px){
  header{gap:7px}
  #caller{padding:0;min-width:44px;width:44px;flex-shrink:0}
@@ -324,6 +324,32 @@ h2 .icon{width:21px}
  .brand svg{flex-shrink:0;width:29px}
  .rules{padding:0 9px}
 }
+#audioTools{display:flex;align-items:center;margin-left:auto;gap:8px;flex-shrink:0}
+.languages{display:flex;align-items:center;background:#e6ece5;border-radius:26px;padding:3px}
+.languages button{min-height:44px;border-radius:22px;padding:0 15px;color:#425f57;font-size:.94rem}
+.languages [aria-pressed=true]{color:white;background:#09634e;box-shadow:0 1px 3px #153d3626}
+.languages b{display:none}
+@media(max-width:980px){
+ #caller{padding:0;width:44px}
+ #caller span{display:none}
+}
+@media(max-width:740px){
+ .languages span{display:none}
+ .languages b{display:block}
+ .languages button{min-width:44px;padding:0 6px}
+ #audioTools{gap:4px}
+}
+@media(max-width:515px){
+ .rules{font-size:0;gap:0;min-width:44px;padding:0}
+ .rules .icon{display:block}
+ .brand{gap:6px;line-height:1.1;font-size:.95rem}
+ .brand svg{flex-shrink:0;width:30px}
+}
+@media(max-width:375px){
+ .brand svg{display:none}
+ .wrap header{gap:4px;margin-inline:0}
+ .brand{font-size:.875rem}
+}
 </style>
 </head>
 <body>
@@ -332,7 +358,12 @@ h2 .icon{width:21px}
 <div class="brand"><svg aria-hidden="true" width="43" height="41" viewBox="0 0 48 44" stroke="#15493a" stroke-width="2.3" stroke-linejoin="round">
 <g transform="translate(2 9) rotate(7 20 20)"><path fill="#d08a3b" d="M1 15h31v7a15.5 7 0 0 1-31 0Z"/><ellipse fill="#ffce76" cx="16.5" cy="15" rx="15.5" ry="7"/></g>
 <g transform="translate(10 0) rotate(-12 16 15)"><path fill="#d08a3b" d="M1 11h32v7a16 7 0 0 1-32 0Z"/><ellipse fill="#ffda8a" cx="17" cy="11" rx="16" ry="7"/><ellipse fill="none" stroke="#dc9749" stroke-width="1.5" cx="17" cy="11" rx="10" ry="3.6"/></g></svg>Familie de Bruin</div>
+<div id="audioTools">
 <button id="caller" type="button" aria-label="Omroeper" data-act="caller"></button>
+<div class="languages" role="group" aria-label="Taal van de omroeper">
+<button id="dutch" type="button" data-act="dutch" aria-label="Nederlands"><span>Nederlands</span><b>NL</b></button>
+<button id="english" type="button" data-act="english" aria-label="English Darts" lang="en"><span>English Darts</span><b>EN</b></button>
+</div></div>
 <button class="rules" data-act="rules"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg>Spelregels</button>
 </header>
 <div role="status" id="callerMessage"></div>
@@ -415,15 +446,30 @@ let s=initial(),expanded=null;
 try{const old=JSON.parse(localStorage.getItem(key));if(old&&old.names?.length&&old.draft)s=old}catch{}
 // The caller has its own preference. The saved game format stays unchanged.
 const callerKey=key+'.caller';
+const languageKey=callerKey+'.language';
+let english=false;
+try{english=localStorage.getItem(languageKey)==='en'}catch{}
+const singles=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+function dartsNumber(n,dramatic=false){
+ if(n<20)return singles[n];
+ if(n===100)return 'one hundred';
+ if(n>100)return 'one hundred'+(dramatic?'... and ':' and ')+dartsNumber(n-100);
+ const tens=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'][Math.floor(n/10)];
+ return tens+(n%10?'-'+singles[n%10]:'')
+}
 const numbers=['nul','één','twee','drie','vier','vijf','zes','zeven','acht','negen','tien','elf','twaalf','dertien','veertien','vijftien','zestien','zeventien','achttien','negentien'];
 function spokenNumber(n){
+ if(english)return dartsNumber(n);
  if(n<20)return numbers[n];
  if(n>=100)return 'honderd'+(n>100?spokenNumber(n-100):'');
  const units=n%10;
  const tens=['','','twintig','dertig','veertig','vijftig','zestig','zeventig','tachtig','negentig'][Math.floor(n/10)];
  return (units?numbers[units].replace('één','een')+([2,3].includes(units)?'ën':'en'):'')+tens
 }
-function spokenPoints(n){return spokenNumber(n)+(n===1?' punt!':' punten!')}
+function spokenPoints(n,final=false){
+ if(english)return dartsNumber(n,final)+(final?'!':n===1?' point!':' points!');
+ return spokenNumber(n)+(n===1?' punt!':' punten!')
+}
 function scoreCall(before,after,hit){
  if(after<=before)return '';
  const milestone=Math.floor(after/20)>Math.floor(before/20);
@@ -432,13 +478,15 @@ function scoreCall(before,after,hit){
 }
 const caller=(()=>{
  const control=$('#caller'),message=$('#callerMessage');
- let synth,enabled=true,noticeTimer,voice;
+ let synth,enabled=true,failed=false,noticeTimer,voice,generation=0;
  try{enabled=localStorage.getItem(callerKey)!=='off'}catch{}
  try{if(typeof window.SpeechSynthesisUtterance==='function')synth=window.speechSynthesis}catch{}
  const loud='<path d="M3 9h4l5-4v14l-5-4H3Z"/><path d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>';
  const quiet='<path d="M3 9h4l5-4v14l-5-4H3Z"/><path d="m16 9 6 6m0-6-6 6"/>';
  function paint(){
    const on=!!synth&&enabled;
+   $('#dutch').setAttribute('aria-pressed',String(!english));
+   $('#english').setAttribute('aria-pressed',String(english));
    control.setAttribute('aria-pressed',String(on));
    control.title=on?'Omroeper uitzetten':'Omroeper aanzetten';
    control.innerHTML='<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+(on?loud:quiet)+'</svg><span>Omroeper '+(on?'aan':'uit')+'</span>'
@@ -449,42 +497,55 @@ const caller=(()=>{
  }
  function pickVoice(){
    try{
-     const options=synth.getVoices().filter(v=>/^nl([-_]|$)/i.test(v.lang));
-     const priority=v=>(v.localService?4:0)+(/^nl[-_]NL$/i.test(v.lang)?2:0)+(v.default?1:0);
+     const family=english?/^en([-_]|$)/i:/^nl([-_]|$)/i;
+     const locale=english?/^en[-_]GB$/i:/^nl[-_]NL$/i;
+     const options=synth.getVoices().filter(v=>family.test(v.lang));
+     const priority=v=>(v.localService?16:0)+(locale.test(v.lang)?8:0)+
+       (english&&/\b(Daniel|Arthur|Oliver|George|Ryan|Thomas)\b/i.test(v.name)?4:0)+(v.default?1:0);
      voice=options.sort((a,b)=>priority(b)-priority(a))[0]
    }catch{}
  }
- function stop(){try{synth?.cancel()}catch{}}
+ function stop(){generation++;try{synth?.cancel()}catch{}}
  function unavailable(){
-   enabled=false;stop();paint();
-   notify('Geen spraak beschikbaar. Controleer de Nederlandse stem op je apparaat en tik opnieuw op de luidspreker.')
+   enabled=false;failed=true;stop();paint();
+   notify('Geen spraak beschikbaar. Controleer de '+(english?'Engelse':'Nederlandse')+' stem op je apparaat en tik opnieuw op de luidspreker.')
  }
  function say(text,final=false){
    if(!enabled||!synth||!text)return;
    try{
      if(!voice)pickVoice();
      const line=new window.SpeechSynthesisUtterance(text);
-     line.lang=voice?.lang||'nl-NL';
+     line.lang=voice?.lang||(english?'en-GB':'nl-NL');
      if(voice)line.voice=voice;
-     line.pitch=final?0.83:0.92;
-     line.rate=final?0.96:1.16;
+     line.pitch=english?(final?0.71:0.82):(final?0.83:0.92);
+     line.rate=final?(english?0.90:0.96):1.16;
      line.volume=1;
+     if(final&&synth.pending)stop();
+     const session=generation;
      line.onerror=e=>{
-       if(!enabled||['canceled','interrupted'].includes(e.error))return;
+       if(session!==generation||!enabled||['canceled','interrupted'].includes(e.error))return;
        unavailable()
      };
-     // Don't leave a string of old taps waiting behind a finished turn.
-     if(final&&synth.pending)stop();
      if(synth.paused)synth.resume();
      synth.speak(line)
    }catch{unavailable()}
  }
+ function language(en){
+   stop();
+   if(failed){enabled=true;failed=false}
+   english=en;
+   try{localStorage.setItem(languageKey,en?'en':'nl')}catch{}
+   voice=undefined;
+   pickVoice();paint();notify('');
+   if(!synth){unavailable();return}
+   if(enabled)say(spokenPoints(140,true),true)
+ }
  function toggle(){
    if(!synth){unavailable();return}
-   enabled=!enabled;
+   enabled=!enabled;failed=false;
    try{localStorage.setItem(callerKey,enabled?'on':'off')}catch{}
    notify('');paint();
-   if(enabled)say('Omroeper aan!');else stop()
+   if(enabled)say(english?'Game on!':'Omroeper aan!');else stop()
  }
  if(synth){
    pickVoice();
@@ -492,7 +553,7 @@ const caller=(()=>{
    window.addEventListener('pagehide',stop)
  }
  paint();
- return {say,toggle,stop}
+ return {say,toggle,stop,language}
 })();
 function save(){
  let ok=true;try{localStorage.setItem(key,JSON.stringify(s))}catch{ok=false}
@@ -600,7 +661,7 @@ function refresh(top=false){
  save();
  app.className=!s.started?'lobby':done()&&s.editing===null?'results':'match';
  $('.wide-reset')?.remove();
- if(app.className==='match'&&s.editing===null)$('#caller').insertAdjacentHTML('beforebegin',button('reset',icon('rounds')+'Nieuw spel','wide-reset'));
+ if(app.className==='match'&&s.editing===null)$('#audioTools').insertAdjacentHTML('beforebegin',button('reset',icon('rounds')+'Nieuw spel','wide-reset'));
  if(!s.started)setup();else if(done()&&s.editing===null)finish();else play();
  if(top)window.scrollTo(0,0)
 }
@@ -611,7 +672,7 @@ function submit(){
    const name=s.names[s.turns.length%s.names.length];
    s.turns.push(d);s.draft=fresh();
    expanded=null;refresh(true);
-   caller.say(name+', '+spokenPoints(score(d)),true);
+   caller.say(name+', '+spokenPoints(score(d),true),true);
    return
  }
  expanded=null;refresh(true)
@@ -636,7 +697,8 @@ document.addEventListener('click',e=>{
  const before=score(d);
  switch(action){
  case 'caller':caller.toggle();return;
- case 'rules':popup('Spelregels','<p>Iedere speler krijgt per ronde één beurt met 30 schijven. Speel de overgebleven schijven nog maximaal twee keer.</p><p><b>Tik op de vakken 1, 3, 4 en 2</b> in dezelfde volgorde als op de bak. Met de min haal je een schijf weg.</p><p>Een set van één schijf in elk vak telt voor <b>20 punten</b>. Met “+ Set” tel je die in één keer. Losse schijven tellen voor de waarde van hun vak.</p><p>Al 148 punten na één of twee worpen? Speel dan respectievelijk twee of één bonusschijf en tel de extra punten erbij.</p><p>De omroeper noemt de vakwaarde en bij elke gepasseerde 20 punten ook je beurtscore. Na je beurt hoor je je naam en score. Met de luidspreker zet je de stem aan of uit.</p><p>Je kunt ook direct een totaalscore invullen. Via het potlood in de stand kun je eerdere beurten aanpassen.</p>',button('close','Begrepen','primary'));return;
+ case 'dutch':case 'english':caller.language(action==='english');return;
+ case 'rules':popup('Spelregels','<p>Iedere speler krijgt per ronde één beurt met 30 schijven. Speel de overgebleven schijven nog maximaal twee keer.</p><p><b>Tik op de vakken 1, 3, 4 en 2</b> in dezelfde volgorde als op de bak. Met de min haal je een schijf weg.</p><p>Een set van één schijf in elk vak telt voor <b>20 punten</b>. Met “+ Set” tel je die in één keer. Losse schijven tellen voor de waarde van hun vak.</p><p>Al 148 punten na één of twee worpen? Speel dan respectievelijk twee of één bonusschijf en tel de extra punten erbij.</p><p>De omroeper noemt de vakwaarde en bij elke gepasseerde 20 punten ook je beurtscore. Na je beurt hoor je je naam en score. Kies Nederlands of English Darts om een voorbeeld te horen. Met de luidspreker zet je de stem aan of uit.</p><p>Je kunt ook direct een totaalscore invullen. Via het potlood in de stand kun je eerdere beurten aanpassen.</p>',button('close','Begrepen','primary'));return;
  case 'add':s.names.push('');refresh();focusName(s.names.length-1);return;
  case 'remove':if(s.names.length>1)s.names.splice(k,1);refresh();return;
  case 'more':case 'less':s.rounds=Math.max(1,Math.min(99,s.rounds+(action==='more'?1:-1)));refresh();return;
