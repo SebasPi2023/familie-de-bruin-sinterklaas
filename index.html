@@ -226,6 +226,89 @@ h2 .icon{width:21px}
 }
 @media(max-width:380px){.rounds h2 .icon,.rules .icon,.tools button:not(.square) .icon{display:none}.brand{font-size:.9rem}.stepper output{width:28px}.info{flex-wrap:wrap}.tools{margin-left:auto}.rounds{gap:5px}h2{font-size:1rem}.standing .avatar{display:none}}
 @media(max-height:790px) and (min-width:600px){.wrap{padding-top:14px}header{margin-bottom:12px}.hero{max-height:160px}.body{padding-top:20px;padding-bottom:22px}.rounds{margin:16px 0;padding-top:16px}footer{margin-top:12px}}
+/* Two work areas on landscape tablets. */
+.upcoming,.wide-reset{display:none}
+@media(min-width:900px) and (orientation:landscape){
+ .wrap{width:min(94%,1270px);padding-top:clamp(12px,2.7vh,32px);padding-bottom:max(12px,env(safe-area-inset-bottom));--pad:clamp(20px,2.3vw,32px)}
+ header{margin-bottom:clamp(12px,2vh,20px)}
+ .brand{font-size:1.28rem}
+ footer{margin-top:14px}
+ .hero{max-height:none;aspect-ratio:4.7}
+ #setup{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:4%;align-items:center;padding:var(--pad)}
+ #setup>.line:first-child,#players,.add{grid-column:1/-1}
+ #players{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;max-height:clamp(140px,calc(100svh - 22vw - 345px),356px);overflow:auto;margin:12px -4px 8px;padding:4px;scroll-padding:4px}
+ .row:only-child{grid-column:1/-1}
+ .row input{height:48px}
+ #setup::after{content:'';grid-column:1/-1;grid-row:4;border-top:1px solid var(--line);margin:clamp(16px,2.6vh,28px) 0}
+ .rounds{border:0;margin:0;padding:0}
+ .stepper output{width:clamp(36px,4.4vw,60px)}
+ #setup>.primary,.rounds{grid-row:5}
+ .rounds{grid-column:1}
+ #setup>.primary{grid-column:2}
+ .match,.results{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(345px,1fr);align-items:start;gap:clamp(16px,2vw,28px)}
+ .match>.end{display:none}
+ .wide-reset{display:flex;margin-left:auto}
+ .turn{padding-block:clamp(14px,2.5vh,30px)}
+ .turn h1{font-size:clamp(2rem,3.55vw,3rem)}
+ .stat b{font-size:clamp(3.5rem,5.65vw,5rem)}
+ .play{padding-block:clamp(14px,2.4vh,24px)}
+ .tabs{margin-bottom:clamp(12px,2vh,22px)}
+ .tabs button,.info,.tools button{font-size:1.04rem}
+ .gates{gap:clamp(10px,1.2vw,16px)}
+ .gate{border-radius:18px}
+ .wood{height:clamp(45px,7vh,68px);font-size:1.55rem}
+ .plus{justify-content:space-between;height:clamp(146px,calc(52svh - 195px),286px);padding-bottom:clamp(12px,2vh,22px)}
+ .plus strong{font-size:clamp(2.4rem,5.9vh,4rem);line-height:1.12}
+ .plus .icon{width:clamp(34px,5vh,49px);height:auto;padding:7px}
+ .minus{min-height:clamp(44px,6.8vh,64px)}
+ .minus .icon{width:28px;height:28px}
+ .info{margin-block:clamp(12px,2.2vh,24px)}
+ .info .small{font-size:.92rem}
+ .tools button{min-height:48px}
+ .tools .square{width:48px}
+ .primary{min-height:clamp(56px,8vh,70px);font-size:1.22rem}
+ .manual{font-size:3rem;padding:clamp(18px,4vh,42px)}
+ .scorecard{margin:0;padding:0;display:flex;flex-direction:column;max-height:max(350px,calc(100svh - 150px));--side:clamp(14px,1.6vw,23px)}
+ .scorecard h2{padding:clamp(19px,2.8vh,28px) var(--side);margin:0;border-bottom:1px solid var(--line)}
+ .roster{overflow-y:auto;overscroll-behavior:contain}
+ .standing{border-top:0;gap:clamp(6px,.8vw,12px);padding:clamp(10px,1.75vh,18px) var(--side)}
+ .standing:not(:first-child){border-top:1px solid var(--line)}
+ .player{font-size:1.09rem;min-width:0}
+ .player .small{margin-top:3px}
+ .standing.current{background:#e8f5eb;box-shadow:inset 4px 0 var(--green)}
+ .current .small,.current .points{color:var(--green)}
+ .current .small{font-weight:700}
+ .points{font-size:1.5rem}
+ .edit:disabled{background:transparent}
+ .mini{padding:10px var(--side) 16px}
+ .upcoming{display:flex;align-items:center;gap:12px;background:#f6f7ef;border-top:1px solid var(--line);padding:17px var(--side);font-size:1rem}
+ .upcoming span{color:var(--muted)}
+ .upcoming b{overflow-wrap:anywhere;letter-spacing:-.02em}
+ .results{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}
+ .results .body{flex-direction:column;gap:14px}
+ .winner{padding:clamp(35px,8vh,82px) 24px}
+ .winner .icon{width:68px;height:68px}
+ .winner h1{font-size:clamp(2rem,4vw,3.25rem)}
+ .winner p{font-size:1.5rem}
+}
+@media(min-width:900px) and (orientation:landscape) and (max-height:690px){
+ .wrap{padding-top:8px;padding-bottom:8px}
+ header{margin-bottom:8px}
+ footer{margin-top:9px}
+ .turn{padding-block:11px}
+ .turn h1{font-size:2rem}
+ .stat b{font-size:3.2rem}
+ .play{padding-block:12px}
+ .tabs,.info{margin-block:0 10px}
+ .info{margin-top:10px}
+ .wood{height:42px}
+ .plus{height:clamp(136px,calc(100svh - 460px),200px)}
+ .minus{min-height:44px}
+ .scorecard{max-height:max(345px,calc(100svh - 100px))}
+ #setup{padding-block:16px}
+ #players{margin-block:7px 5px}
+ #setup::after{margin:12px 0}
+}
 </style>
 </head>
 <body>
@@ -275,7 +358,7 @@ h2 .icon{width:21px}
 <path d="M0-8H246v39H0Z" fill="url(#face)" stroke="#88411c" stroke-width="2"/>
 <path d="M0-8 6-14h245l-5 7H0Z" fill="#ffdf92" stroke="#a24e16" stroke-width="1.5"/>
 <use href="#slot" x="10" y="15"/><use href="#slot" x="71" y="15"/><use href="#slot" x="132" y="15"/><use href="#slot" x="193" y="15"/>
-<g font-family="DM,sans-serif" font-weight="700" font-size="18" fill="#582c16" text-anchor="middle"><text x="31" y="10">2</text><text x="92" y="10">3</text><text x="153" y="10">4</text><text x="214" y="10">1</text></g>
+<g font-family="DM,sans-serif" font-weight="700" font-size="18" fill="#582c16" text-anchor="middle"><text x="31" y="10">1</text><text x="92" y="10">3</text><text x="153" y="10">4</text><text x="214" y="10">2</text></g>
 <path d="M246-8 266-31v39L246 31Z" fill="#a64d24"/>
 <path d="M256 8 83 202v24L256 33Z" fill="url(#rail)" stroke="#823e1e" stroke-width="2"/>
 <path d="M256 8H242L66 204h18Z" fill="#ffe399" stroke="#92431d" stroke-width="2"/>
@@ -307,6 +390,8 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const button=(act,body,cls='',label='',off=false)=>'<button type="button" class="'+cls+'" data-act="'+act+'" '+(label?'aria-label="'+esc(label)+'" ':'')+(off?'disabled':'')+'>'+body+'</button>';
 const avatar=i=>'<span class="avatar a'+i%5+'">'+(s.started?esc(Array.from(s.names[i])[0].toLocaleUpperCase('nl')):i+1)+'</span>';
 const key='familie-de-bruin.sjoelen.v1',values=[2,3,4,1];
+// Keep v1 storage indices stable for in-progress games and saved turns.
+const gateOrder=[1,3,4,2].map(value=>values.indexOf(value));
 const fresh=()=>({mode:'gates',counts:[0,0,0,0],manual:'',bonus:0});
 const initial=(names=['',''],rounds=3)=>({names,rounds,started:false,turns:[],draft:fresh(),editing:null});
 let s=initial(),expanded=null;
@@ -359,21 +444,23 @@ function ranking(){
 }
 function board(){
  const list=ranking();let rank=1;
- return '<section class="card scorecard"><h2>'+icon('trophy')+(done()&&s.editing===null?'Eindstand':'Tussenstand')+'</h2>'+list.map(({name,i,history,total},k)=>{
+ const next=index()+1;
+ const upcoming=s.editing===null&&next<s.rounds*s.names.length?'<div class="upcoming"><span>Hierna</span><b>'+esc(s.names[next%s.names.length])+'</b></div>':'';
+ return '<section class="card scorecard"><h2>'+icon('trophy')+(done()&&s.editing===null?'Eindstand':'Tussenstand')+'</h2><div class="roster">'+list.map(({name,i,history,total},k)=>{
  if(k>0&&list[k-1].total!==total)rank=k+1;
  const current=(!done()||s.editing!==null)&&i===index()%s.names.length;
- return '<div class="standing"><span class="rank">'+rank+'.</span>'+avatar(i)+'<div class="player">'+esc(name)+'<span class="small">'+
+ return '<div class="standing'+(current?' current':'')+'"><span class="rank">'+rank+'.</span>'+avatar(i)+'<div class="player">'+esc(name)+'<span class="small">'+
  (current?(s.editing!==null?'Score aanpassen':'Aan de beurt · live'):history.length+' van '+s.rounds+' gespeeld')+'</span></div><span class="points">'+total+'</span>'+
  button('expand:'+i,icon(expanded===i?'x':'edit'),'square edit','Scores van '+name+' bekijken en aanpassen',history.length===0||s.editing!==null)+'</div>'+
  (expanded===i?'<div class="mini">'+history.map(t=>button('edit:'+t.j,'<span>Ronde '+round(t.j)+'</span> '+t.value+' '+icon('edit'))).join('')+'</div>':'')
- }).join('')+'</section>'
+ }).join('')+'</div>'+upcoming+'</section>'
 }
 function play(){
  const d=active(),i=index(),editing=s.editing!==null,manual=d.mode==='manual',last=i===s.rounds*s.names.length-1;
  app.innerHTML='<section class="card"><div class="turn"><div><div class="eyebrow">'+(editing?'Aanpassen · ':'')+'Ronde '+round(i)+' van '+s.rounds+'</div><h1>'+esc(s.names[i%s.names.length])+'</h1></div><div class="stat" aria-live="polite"><b id="score">0</b> punten</div></div>'+
  '<div class="play"><div class="tabs"><button data-act="gates" aria-pressed="'+!manual+'">Per vak tellen</button><button data-act="manual" aria-pressed="'+manual+'">Totaal invullen</button></div>'+
  (manual?'<input id="manual" class="manual" aria-label="Punten" placeholder="0 – 156" type="text" inputmode="numeric" maxlength="3" autocomplete="off" value="'+esc(d.manual)+'"><p class="center info">Vul de score van deze beurt in.</p>':
- '<div class="gates">'+values.map((v,k)=>'<div class="gate">'+button('plus:'+k,'<span class="wood">'+v+'</span><strong id="c'+k+'">'+d.counts[k]+'</strong>'+icon('plus'),'plus','Schijf erbij in vak '+v)+button('minus:'+k,icon('minus'),'minus','Schijf eraf in vak '+v)+'</div>').join('')+'</div>'+
+ '<div class="gates">'+gateOrder.map(k=>{const v=values[k];return '<div class="gate">'+button('plus:'+k,'<span class="wood">'+v+'</span><strong id="c'+k+'">'+d.counts[k]+'</strong>'+icon('plus'),'plus','Schijf erbij in vak '+v)+button('minus:'+k,icon('minus'),'minus','Schijf eraf in vak '+v)+'</div>'}).join('')+'</div>'+
  '<div class="line info"><div><b id="used"></b><span id="sets" class="small"></span></div><div class="tools">'+button('set',icon('plus')+'Set (20)','subtle','Volledige set erbij')+button('clear',icon('undo'),'square subtle','Alle schijven van deze beurt wissen')+'</div></div><div id="bonus"></div>')+
  '<div id="notice" role="status" class="notice"></div>'+button('submit',icon('save')+(editing?'Wijziging opslaan':last?'Eindstand bekijken':s.names.length===1?'Volgende ronde':'Volgende speler'),'primary')+
  (editing?button('cancelEdit','Annuleren','end'):'')+'</div></section><div id="live"></div>'+
@@ -382,14 +469,23 @@ function play(){
 }
 function update(){
  const d=active(),ok=valid(d);
+ const scroll=$('.roster')?.scrollTop||0;
  $('#live').innerHTML=board();
+ const roster=$('.roster'),row=$('.standing.current');
+ if(row&&roster.scrollHeight>roster.clientHeight){
+   roster.scrollTop=scroll;
+   const box=roster.getBoundingClientRect(),target=row.getBoundingClientRect();
+   if(target.top<box.top)roster.scrollTop+=target.top-box.top;
+   else if(target.bottom>box.bottom)roster.scrollTop+=target.bottom-box.bottom
+ }
  $('#score').textContent=ok?score(d):'–';
  $('[data-act="submit"]').disabled=!ok;
  $('#notice').textContent=!ok&&d.manual!==''?'Vul een heel getal van 0 tot en met 156 in.':'';
  if(d.mode==='manual')return;
  const n=sum(d.counts),sets=Math.min(...d.counts);
  $('#used').textContent=n+' / 30 schijven';
- $('#sets').textContent=sets+' '+(sets===1?'set':'sets')+' · '+(score(d)-sets*20-d.bonus)+' losse punten';
+ const rest=score(d)-sets*20-d.bonus;
+ $('#sets').textContent=sets+' '+(sets===1?'set':'sets')+' · '+rest+(rest===1?' los punt':' losse punten');
  values.forEach((v,k)=>{
  $('#c'+k).textContent=d.counts[k];
  $('[data-act="plus:'+k+'"]').disabled=n>=30;
@@ -404,6 +500,9 @@ function finish(){
 }
 function refresh(top=false){
  save();
+ app.className=!s.started?'lobby':done()&&s.editing===null?'results':'match';
+ $('.wide-reset')?.remove();
+ if(app.className==='match'&&s.editing===null)$('.rules').insertAdjacentHTML('beforebegin',button('reset',icon('rounds')+'Nieuw spel','wide-reset'));
  if(!s.started)setup();else if(done()&&s.editing===null)finish();else play();
  if(top)window.scrollTo(0,0)
 }
@@ -431,7 +530,7 @@ document.addEventListener('click',e=>{
  const [action,arg]=b.dataset.act.split(':'),k=Number(arg),d=active();
  if(modal.open)modal.close();
  switch(action){
- case 'rules':popup('Spelregels','<p>Iedere speler krijgt per ronde één beurt met 30 schijven. Speel de overgebleven schijven nog maximaal twee keer.</p><p><b>Tik op de vakken 2, 3, 4 en 1</b> in dezelfde volgorde als op de bak. Met de min haal je een schijf weg.</p><p>Een set van één schijf in elk vak telt voor <b>20 punten</b>. Met “+ Set” tel je die in één keer. Losse schijven tellen voor de waarde van hun vak.</p><p>Al 148 punten na één of twee worpen? Speel dan respectievelijk twee of één bonusschijf en tel de extra punten erbij.</p><p>Je kunt ook direct een totaalscore invullen. Via het potlood in de stand kun je eerdere beurten aanpassen.</p>',button('close','Begrepen','primary'));return;
+ case 'rules':popup('Spelregels','<p>Iedere speler krijgt per ronde één beurt met 30 schijven. Speel de overgebleven schijven nog maximaal twee keer.</p><p><b>Tik op de vakken 1, 3, 4 en 2</b> in dezelfde volgorde als op de bak. Met de min haal je een schijf weg.</p><p>Een set van één schijf in elk vak telt voor <b>20 punten</b>. Met “+ Set” tel je die in één keer. Losse schijven tellen voor de waarde van hun vak.</p><p>Al 148 punten na één of twee worpen? Speel dan respectievelijk twee of één bonusschijf en tel de extra punten erbij.</p><p>Je kunt ook direct een totaalscore invullen. Via het potlood in de stand kun je eerdere beurten aanpassen.</p>',button('close','Begrepen','primary'));return;
  case 'add':s.names.push('');refresh();focusName(s.names.length-1);return;
  case 'remove':if(s.names.length>1)s.names.splice(k,1);refresh();return;
  case 'more':case 'less':s.rounds=Math.max(1,Math.min(99,s.rounds+(action==='more'?1:-1)));refresh();return;
